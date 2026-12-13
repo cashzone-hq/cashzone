@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تفاعل زون | منصة المهام والتفاعل</title>
+  <title>تفاعل زون</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -89,7 +89,6 @@
     .brand-title {
       font-size: 1.3rem;
       font-weight: 800;
-      letter-spacing: -0.2px;
     }
 
     .brand-sub {
@@ -135,19 +134,47 @@
 
     .auth-box {
       max-width: 460px;
-      margin: 24px auto;
+      margin: 20px auto;
+    }
+
+    .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .auth-switch-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .auth-switch-btn.active {
+      background: var(--primary);
+      color: #051b0e;
     }
 
     h2 {
       font-size: 1.12rem;
       font-weight: 800;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
     .hint {
       font-size: 0.85rem;
       color: var(--muted);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     label {
@@ -190,6 +217,7 @@
       justify-content: center;
       gap: 6px;
       transition: transform 0.12s, background 0.18s;
+      width: 100%;
     }
 
     .btn:hover {
@@ -219,6 +247,7 @@
       padding: 8px 12px;
       font-size: 0.84rem;
       border-radius: 10px;
+      width: auto;
     }
 
     .btn-row {
@@ -343,38 +372,55 @@
         <div class="logo-mark">ت</div>
         <div>
           <div class="brand-title">تفاعل زون</div>
-          <div class="brand-sub">مهام تفاعل واشتراكات وسحب عبر شام كاش و USDT</div>
+          <div class="brand-sub">مهام تفاعل واشتراكات وسحب عبر شام كاش ويو إس دي تي</div>
         </div>
       </div>
       <div class="wallet-area">
         <span class="role-chip hidden" id="roleBadge">مشرف</span>
         <span class="balance-chip" id="balanceBadge">الرصيد: $0.00</span>
-        <button class="btn btn-secondary btn-sm hidden" id="logoutBtn" onclick="signOut()">تسجيل الخروج</button>
+        <button class="btn btn-secondary btn-sm hidden" id="logoutBtn" onclick="signOut()">خروج</button>
       </div>
     </header>
 
     <div id="alertBox" class="alert"></div>
 
     <section class="card auth-box" id="authSection">
-      <h2>الدخول أو إنشاء حساب</h2>
-      <p class="hint">اكتب أي بريد وكلمة سر (حتى من 1 إلى 6) واضغط إنشاء حساب أو دخول مباشرة.</p>
+      <div class="auth-switch">
+        <button class="auth-switch-btn active" id="modeLoginBtn" onclick="setAuthMode('login')">تسجيل الدخول</button>
+        <button class="auth-switch-btn" id="modeSignupBtn" onclick="setAuthMode('signup')">إنشاء حساب</button>
+      </div>
 
-      <label for="emailInput">البريد الإلكتروني</label>
-      <input type="text" id="emailInput" placeholder="مثال: test@gmail.com أو اسمك" autocomplete="username" />
+      <div id="loginPanel">
+        <h2>تسجيل الدخول</h2>
+        <p class="hint">أدخل بريدك وكلمة السر للدخول إلى حسابك.</p>
 
-      <label for="passwordInput">كلمة السر</label>
-      <input type="text" id="passwordInput" placeholder="مثال: 123456" autocomplete="current-password" />
+        <label for="loginEmail">البريد الإلكتروني</label>
+        <input type="text" id="loginEmail" placeholder="أدخل البريد الإلكتروني" autocomplete="username" />
 
-      <div class="btn-row">
-        <button class="btn" style="flex:1;" onclick="signIn()">دخول</button>
-        <button class="btn btn-secondary" style="flex:1;" onclick="signUp()">حساب جديد</button>
+        <label for="loginPassword">كلمة السر</label>
+        <input type="password" id="loginPassword" placeholder="أدخل كلمة السر" autocomplete="current-password" />
+
+        <button class="btn" onclick="signIn()">دخول إلى الحساب</button>
+      </div>
+
+      <div id="signupPanel" class="hidden">
+        <h2>إنشاء حساب جديد</h2>
+        <p class="hint">أنشئ حساباً جديداً ببريدك وكلمة سر (حتى من 1 إلى 6).</p>
+
+        <label for="signupEmail">البريد الإلكتروني</label>
+        <input type="text" id="signupEmail" placeholder="أدخل البريد الإلكتروني" autocomplete="email" />
+
+        <label for="signupPassword">كلمة السر</label>
+        <input type="text" id="signupPassword" placeholder="مثال: 123456" autocomplete="new-password" />
+
+        <button class="btn" onclick="signUp()">إنشاء الحساب الآن</button>
       </div>
     </section>
 
     <main id="appSection" class="hidden">
       <nav class="tabs">
         <button class="tab-btn active" data-tab="tasksTab" onclick="switchTab('tasksTab', this)">المهام المتاحة</button>
-        <button class="tab-btn" data-tab="withdrawTab" onclick="switchTab('withdrawTab', this)">السحب (شام كاش / USDT)</button>
+        <button class="tab-btn" data-tab="withdrawTab" onclick="switchTab('withdrawTab', this)">السحب (شام كاش / يو إس دي تي)</button>
         <button class="tab-btn" data-tab="historyTab" onclick="switchTab('historyTab', this)">سجل طلباتي</button>
         <button class="tab-btn hidden" id="adminTabBtn" data-tab="adminTab" onclick="switchTab('adminTab', this)">لوحة الإدارة</button>
       </nav>
@@ -389,11 +435,11 @@
         <h2>طلب سحب الرصيد</h2>
         <label for="wdMethod">وسيلة السحب</label>
         <select id="wdMethod">
-          <option value="ShamCash">شام كاش (ShamCash)</option>
-          <option value="USDT">USDT</option>
+          <option value="ShamCash">شام كاش</option>
+          <option value="USDT">يو إس دي تي</option>
         </select>
 
-        <label for="wdAccount">رقم حساب شام كاش أو عنوان محفظة USDT</label>
+        <label for="wdAccount">رقم حساب شام كاش أو عنوان محفظة يو إس دي تي</label>
         <input type="text" id="wdAccount" placeholder="أدخل بيانات الحساب أو المحفظة" />
 
         <label for="wdAmount">المبلغ المراد سحبه ($)</label>
@@ -419,23 +465,23 @@
 
         <label for="newTaskPlatform">المنصة</label>
         <select id="newTaskPlatform">
-          <option value="YouTube">يوتيوب (YouTube)</option>
-          <option value="TikTok">تيك توك (TikTok)</option>
-          <option value="Instagram">إنستغرام (Instagram)</option>
-          <option value="Telegram">تيليغرام (Telegram)</option>
-          <option value="X">إكس (X)</option>
-          <option value="Facebook">فيسبوك (Facebook)</option>
+          <option value="YouTube">يوتيوب</option>
+          <option value="TikTok">تيك توك</option>
+          <option value="Instagram">إنستغرام</option>
+          <option value="Telegram">تيليغرام</option>
+          <option value="X">إكس</option>
+          <option value="Facebook">فيسبوك</option>
           <option value="Other">أخرى</option>
         </select>
 
         <label for="newTaskAction">نوع التفاعل</label>
         <select id="newTaskAction">
-          <option value="Subscribe">اشتراك (Subscribe)</option>
-          <option value="Follow">متابعة (Follow)</option>
-          <option value="Like">إعجاب (Like)</option>
-          <option value="Comment">تعليق (Comment)</option>
-          <option value="View">مشاهدة (View)</option>
-          <option value="Join">انضمام (Join)</option>
+          <option value="Subscribe">اشتراك</option>
+          <option value="Follow">متابعة</option>
+          <option value="Like">إعجاب</option>
+          <option value="Comment">تعليق</option>
+          <option value="View">مشاهدة</option>
+          <option value="Join">انضمام</option>
         </select>
 
         <label for="newTaskUrl">الرابط المستهدف</label>
@@ -489,6 +535,11 @@
       Join: 'انضمام'
     };
 
+    const METHOD_AR = {
+      ShamCash: 'شام كاش',
+      USDT: 'يو إس دي تي'
+    };
+
     const STATUS_AR = {
       pending: 'قيد المراجعة',
       approved: 'مقبول',
@@ -498,13 +549,18 @@
 
     function localizeError(msg = '') {
       const m = msg.toLowerCase();
-      if (m.includes('invalid login credentials')) return 'بيانات الدخول غير صحيحة.';
-      if (m.includes('email not confirmed')) return 'البريد غير مؤكد؛ أوقف خيار Confirm email من إعدادات Supabase.';
-      if (m.includes('user already registered')) return 'هذا الحساب مسجل مسبقاً، اضغط دخول.';
+      if (m.includes('invalid login credentials')) return 'البريد الإلكتروني أو كلمة السر غير صحيحة.';
+      if (m.includes('email not confirmed')) return 'تأكيد البريد ما زال مفعلاً؛ أوقف خيار تأكيد البريد من إعدادات المصادقة في قاعدة البيانات.';
+      if (m.includes('user already registered')) return 'هذا البريد مسجل مسبقاً، انتقل إلى قسم تسجيل الدخول.';
+      if (m.includes('email rate limit exceeded') || m.includes('for security purposes') || m.includes('rate limit')) {
+        return 'تم تجاوز حد الطلبات المؤقت، انتظر قليلاً ثم أعد المحاولة.';
+      }
+      if (m.includes('password should be at least')) return 'كلمة السر يجب أن تكون 6 أحرف أو أرقام على الأقل.';
+      if (m.includes('unable to validate email address') || m.includes('invalid email')) return 'يرجى إدخال بريد إلكتروني صحيح.';
       if (m.includes('duplicate key') || m.includes('unique')) return 'لقد أرسلت إثباتاً لهذه المهمة مسبقاً.';
       if (m.includes('insufficient balance')) return 'الرصيد غير كافٍ لإتمام طلب السحب.';
       if (m.includes('unauthorized')) return 'غير مصرح لك بتنفيذ هذا الإجراء.';
-      return msg || 'حدث خطأ غير متوقع.';
+      return 'تعذر إتمام العملية حالياً، تحقق من البيانات وحاول مرة أخرى.';
     }
 
     function showAlert(text, type = 'ok') {
@@ -519,6 +575,15 @@
       box.textContent = '';
     }
 
+    function setAuthMode(mode) {
+      clearAlert();
+      const isLogin = mode === 'login';
+      document.getElementById('modeLoginBtn').classList.toggle('active', isLogin);
+      document.getElementById('modeSignupBtn').classList.toggle('active', !isLogin);
+      document.getElementById('loginPanel').classList.toggle('hidden', !isLogin);
+      document.getElementById('signupPanel').classList.toggle('hidden', isLogin);
+    }
+
     function switchTab(tabId, btn) {
       document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
       document.getElementById(tabId).classList.remove('hidden');
@@ -526,36 +591,21 @@
       if (btn) btn.classList.add('active');
     }
 
-    function normalizeCredentials() {
-      let rawEmail = document.getElementById('emailInput').value.trim().toLowerCase();
-      const rawPassword = document.getElementById('passwordInput').value;
-      if (!rawEmail || !rawPassword) {
-        return { error: 'يرجى إدخال البريد وكلمة السر.' };
-      }
-      if (!rawEmail.includes('@')) {
-        rawEmail = `${rawEmail.replace(/\s+/g, '')}@tafaulzone.local`;
-      }
-      return { email: rawEmail, password: rawPassword };
-    }
-
     async function signUp() {
       clearAlert();
-      const creds = normalizeCredentials();
-      if (creds.error) return showAlert(creds.error, 'err');
+      const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+      const password = document.getElementById('signupPassword').value;
+      if (!email || !password) {
+        return showAlert('يرجى إدخال البريد الإلكتروني وكلمة السر.', 'err');
+      }
 
-      const { data, error } = await db.auth.signUp({
-        email: creds.email,
-        password: creds.password
-      });
+      const { data, error } = await db.auth.signUp({ email, password });
       if (error) return showAlert(localizeError(error.message), 'err');
 
       if (!data.session) {
-        const loginRes = await db.auth.signInWithPassword({
-          email: creds.email,
-          password: creds.password
-        });
+        const loginRes = await db.auth.signInWithPassword({ email, password });
         if (loginRes.error) {
-          return showAlert('تم إنشاء الحساب، وإذا طلب تأكيد البريد فأوقف Confirm email من Supabase ثم سجل الدخول.', 'err');
+          return showAlert('تم إنشاء الحساب بنجاح، سجل الدخول الآن من قسم تسجيل الدخول.', 'ok');
         }
       }
       showAlert('تم إنشاء الحساب وتسجيل الدخول بنجاح.');
@@ -563,13 +613,13 @@
 
     async function signIn() {
       clearAlert();
-      const creds = normalizeCredentials();
-      if (creds.error) return showAlert(creds.error, 'err');
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) {
+        return showAlert('يرجى إدخال البريد الإلكتروني وكلمة السر.', 'err');
+      }
 
-      const { error } = await db.auth.signInWithPassword({
-        email: creds.email,
-        password: creds.password
-      });
+      const { error } = await db.auth.signInWithPassword({ email, password });
       if (error) return showAlert(localizeError(error.message), 'err');
       showAlert('تم تسجيل الدخول بنجاح.');
     }
@@ -733,7 +783,7 @@
         ? wds.map(w => `
             <div class="item-row">
               <div>
-                <strong>${escapeHtml(w.method)} — $${Number(w.amount).toFixed(2)}</strong>
+                <strong>${escapeHtml(METHOD_AR[w.method] || w.method)} — $${Number(w.amount).toFixed(2)}</strong>
                 <div class="hint" style="margin:2px 0 0;">الحساب: ${escapeHtml(w.account_details)}</div>
               </div>
               <span class="status-badge st-${escapeHtml(w.status)}">${escapeHtml(STATUS_AR[w.status] || w.status)}</span>
@@ -799,7 +849,7 @@
         ? wds.map(w => `
             <div class="item-row">
               <div>
-                <strong>${escapeHtml(w.method)} — $${Number(w.amount).toFixed(2)}</strong>
+                <strong>${escapeHtml(METHOD_AR[w.method] || w.method)} — $${Number(w.amount).toFixed(2)}</strong>
                 <div class="hint" style="margin:2px 0 0;">الحساب: ${escapeHtml(w.account_details)}</div>
               </div>
               <div class="btn-row">
