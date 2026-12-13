@@ -393,7 +393,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- الشريط العلوي مع اللوغو -->
     <header class="topbar">
       <div class="brand" id="brandLogoBtn" onclick="handleLogoTap()">
         <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="لوغو تفاعل زون">
@@ -425,7 +424,6 @@
 
     <div class="alert-box" id="alertBanner"></div>
 
-    <!-- نافذة كلمة سر الإدارة عند الضغط المتكرر على اللوغو -->
     <section class="card auth-box hidden" id="adminGateCard">
       <div class="section-head">
         <h2 class="section-title">دخول الإدارة</h2>
@@ -441,7 +439,6 @@
       </div>
     </section>
 
-    <!-- تسجيل الدخول وإنشاء الحساب -->
     <section class="card auth-box" id="authCard">
       <div class="auth-tabs">
         <button class="auth-tab active" id="authTabLogin" type="button" onclick="setAuthTab('login')">تسجيل الدخول</button>
@@ -482,7 +479,6 @@
       </div>
     </section>
 
-    <!-- الأقسام بعد الدخول -->
     <main class="hidden" id="mainDashboard">
       <nav class="nav-menu">
         <button class="nav-btn active" data-sec="secTasks" type="button" onclick="openSection('secTasks', this)">المهام</button>
@@ -493,7 +489,6 @@
         <button class="nav-btn hidden" id="menuAdmin" data-sec="secAdmin" type="button" onclick="openSection('secAdmin', this)">الإدارة</button>
       </nav>
 
-      <!-- قسم المهام فقط -->
       <section class="card" id="secTasks">
         <div class="section-head">
           <h2 class="section-title">قسم المهام</h2>
@@ -505,7 +500,6 @@
         <div class="tasks-grid" id="tasksContainer"></div>
       </section>
 
-      <!-- قسم السحب فقط -->
       <section class="card hidden" id="secWithdraw">
         <div class="section-head">
           <h2 class="section-title">قسم السحب</h2>
@@ -530,7 +524,6 @@
         <button class="btn btn-success" type="button" onclick="submitWithdraw()">إرسال طلب السحب</button>
       </section>
 
-      <!-- قسم الإحالة فقط -->
       <section class="card hidden" id="secReferral">
         <div class="section-head">
           <h2 class="section-title">قسم الإحالة</h2>
@@ -546,7 +539,6 @@
         <button class="btn btn-sm" type="button" onclick="copyReferralLink()">نسخ الرابط</button>
       </section>
 
-      <!-- قسم الشروط والقانون فقط -->
       <section class="card hidden" id="secRules">
         <div class="section-head">
           <h2 class="section-title">الشروط والقانون</h2>
@@ -563,7 +555,6 @@
         </div>
       </section>
 
-      <!-- قسم سجل الطلبات فقط -->
       <section class="card hidden" id="secHistory">
         <div class="section-head">
           <h2 class="section-title">سجل الطلبات</h2>
@@ -582,7 +573,6 @@
         <div id="myWdsList"></div>
       </section>
 
-      <!-- قسم الإدارة فقط -->
       <section class="card hidden" id="secAdmin">
         <div class="section-head">
           <h2 class="section-title">قسم الإدارة</h2>
@@ -710,7 +700,7 @@
       if (m.includes('duplicate key') || m.includes('unique')) return 'لقد أرسلت إثباتاً لهذه المهمة مسبقاً.';
       if (m.includes('insufficient balance')) return 'الرصيد الحالي غير كافٍ لإتمام طلب السحب.';
       if (m.includes('unauthorized')) return 'ليس لديك صلاحية تنفيذ هذا الإجراء.';
-      return 'تعذر إتمام العملية حالياً، تحقق من البيانات وحاول مرة أخرى.';
+      return msg || 'تعذر إتمام العملية حالياً، تحقق من البيانات وحاول مرة أخرى.';
     }
 
     function showAlert(text, kind = 'ok') {
