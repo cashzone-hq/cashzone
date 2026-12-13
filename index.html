@@ -1,1 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تفاعل زون | TafaulZone</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #192232;
+      --text: #f3f6fb;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --border: #243044;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--card); border: 1px solid var(--border); padding: 16px 20px; border-radius: 14px; margin-bottom: 16px;
+    }
+    .brand h1 { font-size: 1.35rem; color: var(--accent); }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+    .wallet-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { background: var(--card-2); border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; font-weight: 700; }
+    .btn {
+      background: var(--accent); color: #062117; border: none; padding: 10px 16px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warn { background: var(--warn); color: #111; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+    h2 { font-size: 1.1rem; margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .task-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); }
+    .reward { color: var(--accent); font-weight: 800; font-size: 1rem; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); cursor: pointer; }
+    .tab.active { background: var(--accent); color: #052016; font-weight: 700; border-color: var(--accent); }
+    .list-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border); padding: 12px; border-radius: 10px; margin-bottom: 8px;
+    }
+    .status { font-size: 0.8rem; padding: 4px 8px; border-radius: 8px; background: var(--bg); }
+    .msg { padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 0.9rem; display: none; }
+    .msg.ok { display: block; background: rgba(16,185,129,0.15); border: 1px solid var(--accent); color: #6ee7b7; }
+    .msg.err { display: block; background: rgba(239,68,68,0.15); border: 1px solid var(--danger); color: #fca5a5; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>تفاعل زون</h1>
+        <p>مهام تفاعل واشتراكات وسحب شفاف عبر شام كاش و USDT</p>
+      </div>
+      <div class="wallet-box" id="authHeader">
+        <span class="badge" id="balanceBadge">الرصيد: $0.00</span>
+        <button class="btn btn-outline" id="logoutBtn" onclick="signOut()" style="display:none;">خروج</button>
+      </div>
+    </header>
 
+    <div id="alertBox" class="msg"></div>
+
+    <section class="card" id="authCard">
+      <h2>تسجيل الدخول أو إنشاء حساب</h2>
+      <input type="email" id="emailInput" placeholder="البريد الإلكتروني" />
+      <input type="password" id="passwordInput" placeholder="كلمة المرور (6 أحرف فأكثر)" />
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" onclick="signIn()">دخول</button>
+        <button class="btn btn-outline" onclick="signUp()">حساب جديد</button>
+      </div>
+    </section>
+
+    <main id="appSection" class="hidden">
+      <div class="tabs">
+        <button class="tab active" data-tab="tasksTab" onclick="switchTab('tasksTab', this)">المهام المتاحة</button>
+        <button class="tab" data-tab="withdrawTab" onclick="switchTab('withdrawTab', this)">السحب (شام كاش / USDT)</button>
+        <button class="tab" data-tab="historyTab" onclick="switchTab('historyTab', this)">سجل طلباتي</button>
+        <button class="tab hidden" id="adminTabBtn" data-tab="adminTab" onclick="switchTab('adminTab', this)">إدارة المنصة</button>
+      </div>
+
+      <section class="card" id="tasksTab">
+        <h2>مهام التفاعل والاشتراكات</h2>
+        <div class="grid" id="tasksList"></div>
+      </section>
+
+      <section class="card hidden" id="withdrawTab">
+        <h2>طلب سحب الرصيد</h2>
+        <select id="wdMethod">
+          <option value="ShamCash">شام كاش (ShamCash)</option>
+          <option value="USDT">USDT</option>
+        </select>
+        <input type="text" id="wdAccount" placeholder="رقم حساب شام كاش أو عنوان محفظة USDT" />
+        <input type="number" step="0.01" min="0.1" id="wdAmount" placeholder="المبلغ المراد سحبه" />
+        <button class="btn" onclick="submitWithdrawal()">إرسال طلب السحب</button>
+      </section>
+
+      <section class="card hidden" id="historyTab">
+        <h2>سجل تنفيذ المهام</h2>
+        <div id="mySubmissions"></div>
+        <h2 style="margin-top:16px;">سجل طلبات السحب</h2>
+        <div id="myWithdrawals"></div>
+      </section>
+
+      <section class="card hidden" id="adminTab">
+        <h2>إضافة مهمة جديدة</h2>
+        <input type="text" id="newTaskTitle" placeholder="عنوان المهمة (مثال: اشتراك في قناة)" />
+        <select id="newTaskPlatform">
+          <option value="YouTube">YouTube</option>
+          <option value="TikTok">TikTok</option>
+          <option value="Instagram">Instagram</option>
+          <option value="Telegram">Telegram</option>
+          <option value="X">X</option>
+          <option value="Facebook">Facebook</option>
+          <option value="Other">Other</option>
+        </select>
+        <select id="newTaskAction">
+          <option value="Subscribe">Subscribe</option>
+          <option value="Follow">Follow</option>
+          <option value="Like">Like</option>
+          <option value="Comment">Comment</option>
+          <option value="View">View</option>
+          <option value="Join">Join</option>
+        </select>
+        <input type="url" id="newTaskUrl" placeholder="الرابط المستهدف https://..." />
+        <input type="number" step="0.01" min="0.01" id="newTaskReward" placeholder="مكافأة المهمة" />
+        <input type="number" min="1" id="newTaskMax" placeholder="الحد الأقصى للتنفيذ" value="100" />
+        <button class="btn" onclick="createTask()">نشر المهمة</button>
+
+        <h2 style="margin-top:20px;">مراجعة إثباتات المهام المعلقة</h2>
+        <div id="adminSubmissions"></div>
+
+        <h2 style="margin-top:20px;">مراجعة طلبات السحب المعلقة</h2>
+        <div id="adminWithdrawals"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://ufqclerloiiwlqqriiqm.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_KIghVEUfMbCAXjY3M090QQ_ipMi2KEt';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let currentProfile = null;
+
+    function showAlert(text, type = 'ok') {
+      const box = document.getElementById('alertBox');
+      box.textContent = text;
+      box.className = `msg ${type}`;
+    }
+
+    function clearAlert() {
+      const box = document.getElementById('alertBox');
+      box.className = 'msg';
+      box.textContent = '';
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    async function signUp() {
+      clearAlert();
+      const email = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      const { error } = await db.auth.signUp({ email, password });
+      if (error) return showAlert(error.message, 'err');
+      showAlert('تم إنشاء الحساب. تحقق من بريدك إذا طُلب تأكيد البريد ثم سجل الدخول.');
+    }
+
+    async function signIn() {
+      clearAlert();
+      const email = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) return showAlert(error.message, 'err');
+    }
+
+    async function signOut() {
+      await db.auth.signOut();
+    }
+
+    async function loadSession() {
+      const { data: { session } } = await db.auth.getSession();
+      currentUser = session?.user || null;
+
+      if (!currentUser) {
+        document.getElementById('authCard').classList.remove('hidden');
+        document.getElementById('appSection').classList.add('hidden');
+        document.getElementById('logoutBtn').style.display = 'none';
+        document.getElementById('balanceBadge').textContent = 'الرصيد: $0.00';
+        return;
+      }
+
+      document.getElementById('authCard').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      document.getElementById('logoutBtn').style.display = 'inline-block';
+
+      await loadProfile();
+      await loadTasks();
+      await loadMyHistory();
+      if (currentProfile?.role === 'admin') {
+        document.getElementById('adminTabBtn').classList.remove('hidden');
+        await loadAdminQueues();
+      } else {
+        document.getElementById('adminTabBtn').classList.add('hidden');
+      }
+    }
+
+    async function loadProfile() {
+      const { data, error } = await db.from('profiles').select('*').eq('id', currentUser.id).single();
+      if (!error && data) {
+        currentProfile = data;
+        document.getElementById('balanceBadge').textContent = `الرصيد: $${Number(data.balance).toFixed(2)}`;
+      }
+    }
+
+    async function loadTasks() {
+      const { data, error } = await db
+        .from('tasks')
+        .select('*')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false });
+
+      const container = document.getElementById('tasksList');
+      if (error) {
+        container.innerHTML = `<p>${error.message}</p>`;
+        return;
+      }
+      if (!data.length) {
+        container.innerHTML = '<p>لا توجد مهام نشطة حالياً.</p>';
+        return;
+      }
+
+      container.innerHTML = data.map(t => `
+        <div class="task-item">
+          <div>
+            <div class="meta">
+              <span>${t.platform} • ${t.action_type}</span>
+              <span class="reward">+$${Number(t.reward).toFixed(2)}</span>
+            </div>
+            <h3 style="margin:8px 0; font-size:1rem;">${escapeHtml(t.title)}</h3>
+            <p class="meta"><span>المنفذون: ${t.completions_count} / ${t.max_completions}</span></p>
+          </div>
+          <div>
+            <a class="btn btn-outline" href="${escapeAttr(t.target_url)}" target="_blank" rel="noopener noreferrer" style="margin-bottom:8px; text-align:center; width:100%;">فتح الرابط</a>
+            <input type="text" id="proof-${t.id}" placeholder="اسم حسابك أو رابط الإثبات" style="margin-bottom:8px;" />
+            <button class="btn" style="width:100%;" onclick="submitTaskProof('${t.id}')">إرسال إثبات التنفيذ</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function submitTaskProof(taskId) {
+      clearAlert();
+      const input = document.getElementById(`proof-${taskId}`);
+      const proofText = input?.value.trim() || '';
+      if (proofText.length < 2) return showAlert('اكتب إثبات التنفيذ أولاً.', 'err');
+
+      const { error } = await db.from('task_submissions').insert({
+        task_id: taskId,
+        user_id: currentUser.id,
+        proof_text: proofText
+      });
+
+      if (error) return showAlert(error.message, 'err');
+      input.value = '';
+      showAlert('تم إرسال الإثبات للمراجعة.');
+      await loadMyHistory();
+    }
+
+    async function submitWithdrawal() {
+      clearAlert();
+      const method = document.getElementById('wdMethod').value;
+      const accountDetails = document.getElementById('wdAccount').value.trim();
+      const amount = parseFloat(document.getElementById('wdAmount').value);
+
+      const { error } = await db.rpc('request_withdrawal', {
+        p_method: method,
+        p_account_details: accountDetails,
+        p_amount: amount
+      });
+
+      if (error) return showAlert(error.message, 'err');
+      document.getElementById('wdAccount').value = '';
+      document.getElementById('wdAmount').value = '';
+      showAlert('تم تسجيل طلب السحب بنجاح.');
+      await loadProfile();
+      await loadMyHistory();
+      if (currentProfile?.role === 'admin') await loadAdminQueues();
+    }
+
+    async function loadMyHistory() {
+      const { data: subs } = await db
+        .from('task_submissions')
+        .select('id, proof_text, status, created_at, tasks(title, reward)')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+
+      document.getElementById('mySubmissions').innerHTML = (subs && subs.length)
+        ? subs.map(s => `
+            <div class="list-row">
+              <div>
+                <strong>${escapeHtml(s.tasks?.title || 'مهمة')}</strong>
+                <div style="font-size:0.85rem; color:var(--muted);">الإثبات: ${escapeHtml(s.proof_text)} • المكافأة: $${Number(s.tasks?.reward || 0).toFixed(2)}</div>
+              </div>
+              <span class="status">${s.status}</span>
+            </div>
+          `).join('')
+        : '<p style="color:var(--muted);">لا توجد مهام مرسلة بعد.</p>';
+
+      const { data: wds } = await db
+        .from('withdrawals')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+
+      document.getElementById('myWithdrawals').innerHTML = (wds && wds.length)
+        ? wds.map(w => `
+            <div class="list-row">
+              <div>
+                <strong>${w.method} — $${Number(w.amount).toFixed(2)}</strong>
+                <div style="font-size:0.85rem; color:var(--muted);">الحساب: ${escapeHtml(w.account_details)}</div>
+              </div>
+              <span class="status">${w.status}</span>
+            </div>
+          `).join('')
+        : '<p style="color:var(--muted);">لا توجد طلبات سحب بعد.</p>';
+    }
+
+    async function createTask() {
+      clearAlert();
+      const title = document.getElementById('newTaskTitle').value.trim();
+      const platform = document.getElementById('newTaskPlatform').value;
+      const action_type = document.getElementById('newTaskAction').value;
+      const target_url = document.getElementById('newTaskUrl').value.trim();
+      const reward = parseFloat(document.getElementById('newTaskReward').value);
+      const max_completions = parseInt(document.getElementById('newTaskMax').value, 10);
+
+      const { error } = await db.from('tasks').insert({
+        title, platform, action_type, target_url, reward, max_completions
+      });
+
+      if (error) return showAlert(error.message, 'err');
+      document.getElementById('newTaskTitle').value = '';
+      document.getElementById('newTaskUrl').value = '';
+      document.getElementById('newTaskReward').value = '';
+      showAlert('تم نشر المهمة بنجاح.');
+      await loadTasks();
+    }
+
+    async function loadAdminQueues() {
+      const { data: subs } = await db
+        .from('task_submissions')
+        .select('id, proof_text, user_id, tasks(title, reward)')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true });
+
+      document.getElementById('adminSubmissions').innerHTML = (subs && subs.length)
+        ? subs.map(s => `
+            <div class="list-row">
+              <div>
+                <strong>${escapeHtml(s.tasks?.title || '')} (+$${Number(s.tasks?.reward || 0).toFixed(2)})</strong>
+                <div style="font-size:0.85rem; color:var(--muted);">الإثبات: ${escapeHtml(s.proof_text)}</div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn" onclick="reviewSub('${s.id}', 'approved')">قبول</button>
+                <button class="btn btn-danger" onclick="reviewSub('${s.id}', 'rejected')">رفض</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p style="color:var(--muted);">لا توجد إثباتات معلقة.</p>';
+
+      const { data: wds } = await db
+        .from('withdrawals')
+        .select('*')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true });
+
+      document.getElementById('adminWithdrawals').innerHTML = (wds && wds.length)
+        ? wds.map(w => `
+            <div class="list-row">
+              <div>
+                <strong>${w.method} — $${Number(w.amount).toFixed(2)}</strong>
+                <div style="font-size:0.85rem; color:var(--muted);">الحساب: ${escapeHtml(w.account_details)}</div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn" onclick="reviewWd('${w.id}', 'paid')">تم الدفع</button>
+                <button class="btn btn-danger" onclick="reviewWd('${w.id}', 'rejected')">رفض وإرجاع</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p style="color:var(--muted);">لا توجد طلبات سحب معلقة.</p>';
+    }
+
+    async function reviewSub(id, decision) {
+      clearAlert();
+      const { error } = await db.rpc('review_submission', { p_submission_id: id, p_decision: decision });
+      if (error) return showAlert(error.message, 'err');
+      showAlert('تم تحديث حالة الإثبات.');
+      await loadAdminQueues();
+      await loadTasks();
+      await loadProfile();
+    }
+
+    async function reviewWd(id, decision) {
+      clearAlert();
+      const { error } = await db.rpc('review_withdrawal', { p_withdrawal_id: id, p_decision: decision });
+      if (error) return showAlert(error.message, 'err');
+      showAlert('تم تحديث حالة طلب السحب.');
+      await loadAdminQueues();
+      await loadProfile();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function escapeAttr(url) {
+      const clean = String(url).trim();
+      return /^https?:\/\//i.test(clean) ? escapeHtml(clean) : '#';
+    }
+
+    db.auth.onAuthStateChange(() => {
+      loadSession();
+    });
+
+    loadSession();
+  </script>
+</body>
+</html>
