@@ -73,8 +73,8 @@
     }
 
     .logo-svg {
-      width: 46px;
-      height: 46px;
+      width: 48px;
+      height: 48px;
       flex-shrink: 0;
     }
 
@@ -397,10 +397,16 @@
     <header class="topbar">
       <div class="brand" id="brandLogoBtn" onclick="handleLogoTap()">
         <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="لوغو تفاعل زون">
-          <rect width="64" height="64" rx="16" fill="#1D4ED8"/>
-          <path d="M18 22H46V29H35.5V46H28.5V29H18V22Z" fill="#FFFFFF"/>
-          <circle cx="46" cy="44" r="7" fill="#22C55E"/>
-          <path d="M43 44L45.2 46.2L49.2 42" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="tzGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2563EB"/>
+              <stop offset="100%" stop-color="#1E40AF"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#tzGrad)"/>
+          <rect x="3" y="3" width="58" height="58" rx="13.5" stroke="#93C5FD" stroke-opacity="0.35" stroke-width="1.5"/>
+          <path d="M17 20H47V27.5H35.8V46H28.2V27.5H17V20Z" fill="#FFFFFF"/>
+          <rect x="20" y="49" width="24" height="3" rx="1.5" fill="#93C5FD"/>
         </svg>
         <div>
           <div class="brand-name">تفاعل زون</div>
@@ -580,10 +586,14 @@
       <section class="card hidden" id="secAdmin">
         <div class="section-head">
           <h2 class="section-title">قسم الإدارة</h2>
-          <p class="section-desc">إضافة المهام ومراجعة الإثباتات وطلبات السحب.</p>
+          <p class="section-desc">إضافة وحذف المهام ومراجعة الإثباتات وطلبات السحب.</p>
         </div>
         <div class="section-terms">
           <strong>شروط قسم الإدارة:</strong> التأكد من صحة الإثبات قبل القبول ومن توفر الرصيد وبيانات الدفع قبل تأكيد السحب.
+        </div>
+
+        <div class="btn-row" style="margin-bottom:16px;">
+          <button class="btn btn-success btn-sm" type="button" onclick="addFreeTestTask()">إضافة مهمة تجريبية (USD 10.00)</button>
         </div>
 
         <label for="admTitle">عنوان المهمة</label>
@@ -620,6 +630,11 @@
         <input type="number" min="1" id="admMax" value="100" />
 
         <button class="btn" type="button" onclick="createNewTask()">نشر المهمة</button>
+
+        <div class="divider"></div>
+
+        <h3 class="section-title" style="font-size:1rem; margin-bottom:10px;">إدارة المهام الحالية</h3>
+        <div id="admTasksList"></div>
 
         <div class="divider"></div>
 
@@ -995,6 +1010,33 @@
         : '<p class="section-desc">لا توجد طلبات سحب بعد.</p>';
     }
 
+    async function addFreeTestTask() {
+      hideAlert();
+      const { error } = await sb.from('tasks').insert({
+        title: 'مهمة تجريبية مجانية (10 USD)',
+        platform: 'Other',
+        action_type: 'View',
+        target_url: 'https://example.com',
+        reward: 10.00,
+        max_completions: 50,
+        is_active: true
+      });
+
+      if (error) return showAlert(localizeErr(error.message), 'err');
+      showAlert('تمت إضافة المهمة التجريبية (USD 10.00).');
+      await loadTasksGrid();
+      await loadAdminData();
+    }
+
+    async function deleteTaskItem(taskId) {
+      hideAlert();
+      const { error } = await sb.from('tasks').delete().eq('id', taskId);
+      if (error) return showAlert(localizeErr(error.message), 'err');
+      showAlert('تم حذف المهمة.');
+      await loadTasksGrid();
+      await loadAdminData();
+    }
+
     async function createNewTask() {
       hideAlert();
       const title = document.getElementById('admTitle').value.trim();
@@ -1018,9 +1060,27 @@
       document.getElementById('admReward').value = '';
       showAlert('تم نشر المهمة بنجاح.');
       await loadTasksGrid();
+      await loadAdminData();
     }
 
     async function loadAdminData() {
+      const { data: allTasks } = await sb
+        .from('tasks')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      document.getElementById('admTasksList').innerHTML = (allTasks && allTasks.length)
+        ? allTasks.map(t => `
+            <div class="row-item">
+              <div>
+                <strong>${esc(t.title)} (<span class="usd-val">${esc(fmtUsd(t.reward))}</span>)</strong>
+                <div class="section-desc" style="margin:2px 0 0;">${esc(PLATFORMS[t.platform] || t.platform)} • المنفذون: ${esc(t.completions_count)} / ${esc(t.max_completions)}</div>
+              </div>
+              <button class="btn btn-danger btn-sm" type="button" onclick="deleteTaskItem('${t.id}')">حذف</button>
+            </div>
+          `).join('')
+        : '<p class="section-desc">لا توجد مهام حالياً.</p>';
+
       const { data: subs } = await sb
         .from('task_submissions')
         .select('id, proof_text, user_id, tasks(title, reward)')
