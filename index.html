@@ -3,154 +3,460 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تفاعل زون | TafaulZone</title>
+  <title>تفاعل زون | منصة المهام والتفاعل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --card-2: #192232;
-      --text: #f3f6fb;
+      --bg: #090d14;
+      --surface: #111827;
+      --surface-2: #182234;
+      --surface-3: #1f2b42;
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-hover: #059669;
+      --primary: #22c55e;
+      --primary-dark: #16a34a;
+      --primary-soft: rgba(34, 197, 94, 0.14);
       --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
       --warn: #f59e0b;
-      --border: #243044;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.14);
+      --border: rgba(148, 163, 184, 0.18);
+      --radius: 16px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
-    .container { max-width: 960px; margin: 0 auto; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      background: var(--card); border: 1px solid var(--border); padding: 16px 20px; border-radius: 14px; margin-bottom: 16px;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
     }
-    .brand h1 { font-size: 1.35rem; color: var(--accent); }
-    .brand p { font-size: 0.85rem; color: var(--muted); }
-    .wallet-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .badge { background: var(--card-2); border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; font-weight: 700; }
-    .btn {
-      background: var(--accent); color: #062117; border: none; padding: 10px 16px;
-      border-radius: 10px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block;
+
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(34, 197, 94, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 4%, rgba(56, 189, 248, 0.10), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.6;
     }
-    .btn:hover { background: var(--accent-hover); }
-    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-warn { background: var(--warn); color: #111; }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      display: grid;
+      place-items: center;
+      color: #06130b;
+      font-weight: 800;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .wallet-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .balance-chip {
+      background: var(--primary-soft);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .role-chip {
+      background: var(--info-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px;
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
     }
-    h2 { font-size: 1.1rem; margin-bottom: 12px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .task-item {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+
+    .auth-box {
+      max-width: 460px;
+      margin: 24px auto;
     }
-    .meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); }
-    .reward { color: var(--accent); font-weight: 800; font-size: 1rem; }
-    input, select, textarea {
-      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+
+    h2 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 12px;
     }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .tab { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); cursor: pointer; }
-    .tab.active { background: var(--accent); color: #052016; font-weight: 700; border-color: var(--accent); }
-    .list-row {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      background: var(--card-2); border: 1px solid var(--border); padding: 12px; border-radius: 10px; margin-bottom: 8px;
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
     }
-    .status { font-size: 0.8rem; padding: 4px 8px; border-radius: 8px; background: var(--bg); }
-    .msg { padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 0.9rem; display: none; }
-    .msg.ok { display: block; background: rgba(16,185,129,0.15); border: 1px solid var(--accent); color: #6ee7b7; }
-    .msg.err { display: block; background: rgba(239,68,68,0.15); border: 1px solid var(--danger); color: #fca5a5; }
-    .hidden { display: none; }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #051b0e;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s, background 0.18s;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-3);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      border-radius: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #051b0e;
+      border-color: var(--primary);
+      font-weight: 800;
+    }
+
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 14px;
+    }
+
+    .task-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .reward-tag {
+      background: var(--primary-soft);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .task-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 8px 0 6px;
+    }
+
+    .item-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .st-pending { background: var(--warn-soft); color: #fcd34d; }
+    .st-approved, .st-paid { background: var(--primary-soft); color: #86efac; }
+    .st-rejected { background: var(--danger-soft); color: #fca5a5; }
+
+    .alert {
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .alert.show { display: block; }
+    .alert.ok { background: var(--primary-soft); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
+    .alert.err { background: var(--danger-soft); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+    .hidden { display: none !important; }
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <div class="brand">
-        <h1>تفاعل زون</h1>
-        <p>مهام تفاعل واشتراكات وسحب شفاف عبر شام كاش و USDT</p>
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="logo-mark">ت</div>
+        <div>
+          <div class="brand-title">تفاعل زون</div>
+          <div class="brand-sub">مهام تفاعل واشتراكات وسحب عبر شام كاش و USDT</div>
+        </div>
       </div>
-      <div class="wallet-box" id="authHeader">
-        <span class="badge" id="balanceBadge">الرصيد: $0.00</span>
-        <button class="btn btn-outline" id="logoutBtn" onclick="signOut()" style="display:none;">خروج</button>
+      <div class="wallet-area">
+        <span class="role-chip hidden" id="roleBadge">مشرف</span>
+        <span class="balance-chip" id="balanceBadge">الرصيد: $0.00</span>
+        <button class="btn btn-secondary btn-sm hidden" id="logoutBtn" onclick="signOut()">تسجيل الخروج</button>
       </div>
     </header>
 
-    <div id="alertBox" class="msg"></div>
+    <div id="alertBox" class="alert"></div>
 
-    <section class="card" id="authCard">
-      <h2>تسجيل الدخول أو إنشاء حساب</h2>
-      <input type="email" id="emailInput" placeholder="البريد الإلكتروني" />
-      <input type="password" id="passwordInput" placeholder="كلمة المرور (6 أحرف فأكثر)" />
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn" onclick="signIn()">دخول</button>
-        <button class="btn btn-outline" onclick="signUp()">حساب جديد</button>
+    <section class="card auth-box" id="authSection">
+      <h2>الدخول أو إنشاء حساب</h2>
+      <p class="hint">اكتب أي بريد وكلمة سر (حتى من 1 إلى 6) واضغط إنشاء حساب أو دخول مباشرة.</p>
+
+      <label for="emailInput">البريد الإلكتروني</label>
+      <input type="text" id="emailInput" placeholder="مثال: test@gmail.com أو اسمك" autocomplete="username" />
+
+      <label for="passwordInput">كلمة السر</label>
+      <input type="text" id="passwordInput" placeholder="مثال: 123456" autocomplete="current-password" />
+
+      <div class="btn-row">
+        <button class="btn" style="flex:1;" onclick="signIn()">دخول</button>
+        <button class="btn btn-secondary" style="flex:1;" onclick="signUp()">حساب جديد</button>
       </div>
     </section>
 
     <main id="appSection" class="hidden">
-      <div class="tabs">
-        <button class="tab active" data-tab="tasksTab" onclick="switchTab('tasksTab', this)">المهام المتاحة</button>
-        <button class="tab" data-tab="withdrawTab" onclick="switchTab('withdrawTab', this)">السحب (شام كاش / USDT)</button>
-        <button class="tab" data-tab="historyTab" onclick="switchTab('historyTab', this)">سجل طلباتي</button>
-        <button class="tab hidden" id="adminTabBtn" data-tab="adminTab" onclick="switchTab('adminTab', this)">إدارة المنصة</button>
-      </div>
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="tasksTab" onclick="switchTab('tasksTab', this)">المهام المتاحة</button>
+        <button class="tab-btn" data-tab="withdrawTab" onclick="switchTab('withdrawTab', this)">السحب (شام كاش / USDT)</button>
+        <button class="tab-btn" data-tab="historyTab" onclick="switchTab('historyTab', this)">سجل طلباتي</button>
+        <button class="tab-btn hidden" id="adminTabBtn" data-tab="adminTab" onclick="switchTab('adminTab', this)">لوحة الإدارة</button>
+      </nav>
 
       <section class="card" id="tasksTab">
-        <h2>مهام التفاعل والاشتراكات</h2>
-        <div class="grid" id="tasksList"></div>
+        <h2>المهام المتاحة</h2>
+        <p class="hint">افتح الرابط، نفّذ المطلوب، ثم أرسل إثبات التنفيذ ليتم مراجعته وإضافة المكافأة لرصيدك.</p>
+        <div class="tasks-grid" id="tasksList"></div>
       </section>
 
       <section class="card hidden" id="withdrawTab">
         <h2>طلب سحب الرصيد</h2>
+        <label for="wdMethod">وسيلة السحب</label>
         <select id="wdMethod">
           <option value="ShamCash">شام كاش (ShamCash)</option>
           <option value="USDT">USDT</option>
         </select>
-        <input type="text" id="wdAccount" placeholder="رقم حساب شام كاش أو عنوان محفظة USDT" />
-        <input type="number" step="0.01" min="0.1" id="wdAmount" placeholder="المبلغ المراد سحبه" />
+
+        <label for="wdAccount">رقم حساب شام كاش أو عنوان محفظة USDT</label>
+        <input type="text" id="wdAccount" placeholder="أدخل بيانات الحساب أو المحفظة" />
+
+        <label for="wdAmount">المبلغ المراد سحبه ($)</label>
+        <input type="number" step="0.01" min="0.01" id="wdAmount" placeholder="مثال: 1.50" />
+
         <button class="btn" onclick="submitWithdrawal()">إرسال طلب السحب</button>
       </section>
 
       <section class="card hidden" id="historyTab">
         <h2>سجل تنفيذ المهام</h2>
         <div id="mySubmissions"></div>
-        <h2 style="margin-top:16px;">سجل طلبات السحب</h2>
+
+        <div class="divider"></div>
+
+        <h2>سجل طلبات السحب</h2>
         <div id="myWithdrawals"></div>
       </section>
 
       <section class="card hidden" id="adminTab">
         <h2>إضافة مهمة جديدة</h2>
-        <input type="text" id="newTaskTitle" placeholder="عنوان المهمة (مثال: اشتراك في قناة)" />
+        <label for="newTaskTitle">عنوان المهمة</label>
+        <input type="text" id="newTaskTitle" placeholder="مثال: اشتراك في القناة وتفعيل الجرس" />
+
+        <label for="newTaskPlatform">المنصة</label>
         <select id="newTaskPlatform">
-          <option value="YouTube">YouTube</option>
-          <option value="TikTok">TikTok</option>
-          <option value="Instagram">Instagram</option>
-          <option value="Telegram">Telegram</option>
-          <option value="X">X</option>
-          <option value="Facebook">Facebook</option>
-          <option value="Other">Other</option>
+          <option value="YouTube">يوتيوب (YouTube)</option>
+          <option value="TikTok">تيك توك (TikTok)</option>
+          <option value="Instagram">إنستغرام (Instagram)</option>
+          <option value="Telegram">تيليغرام (Telegram)</option>
+          <option value="X">إكس (X)</option>
+          <option value="Facebook">فيسبوك (Facebook)</option>
+          <option value="Other">أخرى</option>
         </select>
+
+        <label for="newTaskAction">نوع التفاعل</label>
         <select id="newTaskAction">
-          <option value="Subscribe">Subscribe</option>
-          <option value="Follow">Follow</option>
-          <option value="Like">Like</option>
-          <option value="Comment">Comment</option>
-          <option value="View">View</option>
-          <option value="Join">Join</option>
+          <option value="Subscribe">اشتراك (Subscribe)</option>
+          <option value="Follow">متابعة (Follow)</option>
+          <option value="Like">إعجاب (Like)</option>
+          <option value="Comment">تعليق (Comment)</option>
+          <option value="View">مشاهدة (View)</option>
+          <option value="Join">انضمام (Join)</option>
         </select>
-        <input type="url" id="newTaskUrl" placeholder="الرابط المستهدف https://..." />
-        <input type="number" step="0.01" min="0.01" id="newTaskReward" placeholder="مكافأة المهمة" />
-        <input type="number" min="1" id="newTaskMax" placeholder="الحد الأقصى للتنفيذ" value="100" />
+
+        <label for="newTaskUrl">الرابط المستهدف</label>
+        <input type="url" id="newTaskUrl" placeholder="https://..." />
+
+        <label for="newTaskReward">المكافأة ($)</label>
+        <input type="number" step="0.01" min="0.01" id="newTaskReward" placeholder="مثال: 0.25" />
+
+        <label for="newTaskMax">الحد الأقصى لعدد المنفذين</label>
+        <input type="number" min="1" id="newTaskMax" value="100" />
+
         <button class="btn" onclick="createTask()">نشر المهمة</button>
 
-        <h2 style="margin-top:20px;">مراجعة إثباتات المهام المعلقة</h2>
+        <div class="divider"></div>
+
+        <h2>مراجعة إثباتات المهام المعلقة</h2>
         <div id="adminSubmissions"></div>
 
-        <h2 style="margin-top:20px;">مراجعة طلبات السحب المعلقة</h2>
+        <div class="divider"></div>
+
+        <h2>مراجعة طلبات السحب المعلقة</h2>
         <div id="adminWithdrawals"></div>
       </section>
     </main>
@@ -164,43 +470,112 @@
     let currentUser = null;
     let currentProfile = null;
 
+    const PLATFORM_AR = {
+      YouTube: 'يوتيوب',
+      TikTok: 'تيك توك',
+      Instagram: 'إنستغرام',
+      Telegram: 'تيليغرام',
+      X: 'إكس',
+      Facebook: 'فيسبوك',
+      Other: 'أخرى'
+    };
+
+    const ACTION_AR = {
+      Subscribe: 'اشتراك',
+      Follow: 'متابعة',
+      Like: 'إعجاب',
+      Comment: 'تعليق',
+      View: 'مشاهدة',
+      Join: 'انضمام'
+    };
+
+    const STATUS_AR = {
+      pending: 'قيد المراجعة',
+      approved: 'مقبول',
+      rejected: 'مرفوض',
+      paid: 'تم الدفع'
+    };
+
+    function localizeError(msg = '') {
+      const m = msg.toLowerCase();
+      if (m.includes('invalid login credentials')) return 'بيانات الدخول غير صحيحة.';
+      if (m.includes('email not confirmed')) return 'البريد غير مؤكد؛ أوقف خيار Confirm email من إعدادات Supabase.';
+      if (m.includes('user already registered')) return 'هذا الحساب مسجل مسبقاً، اضغط دخول.';
+      if (m.includes('duplicate key') || m.includes('unique')) return 'لقد أرسلت إثباتاً لهذه المهمة مسبقاً.';
+      if (m.includes('insufficient balance')) return 'الرصيد غير كافٍ لإتمام طلب السحب.';
+      if (m.includes('unauthorized')) return 'غير مصرح لك بتنفيذ هذا الإجراء.';
+      return msg || 'حدث خطأ غير متوقع.';
+    }
+
     function showAlert(text, type = 'ok') {
       const box = document.getElementById('alertBox');
       box.textContent = text;
-      box.className = `msg ${type}`;
+      box.className = `alert show ${type}`;
     }
 
     function clearAlert() {
       const box = document.getElementById('alertBox');
-      box.className = 'msg';
+      box.className = 'alert';
       box.textContent = '';
     }
 
     function switchTab(tabId, btn) {
       document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
       document.getElementById(tabId).classList.remove('hidden');
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
+    }
+
+    function normalizeCredentials() {
+      let rawEmail = document.getElementById('emailInput').value.trim().toLowerCase();
+      const rawPassword = document.getElementById('passwordInput').value;
+      if (!rawEmail || !rawPassword) {
+        return { error: 'يرجى إدخال البريد وكلمة السر.' };
+      }
+      if (!rawEmail.includes('@')) {
+        rawEmail = `${rawEmail.replace(/\s+/g, '')}@tafaulzone.local`;
+      }
+      return { email: rawEmail, password: rawPassword };
     }
 
     async function signUp() {
       clearAlert();
-      const email = document.getElementById('emailInput').value.trim();
-      const password = document.getElementById('passwordInput').value;
-      const { error } = await db.auth.signUp({ email, password });
-      if (error) return showAlert(error.message, 'err');
-      showAlert('تم إنشاء الحساب. تحقق من بريدك إذا طُلب تأكيد البريد ثم سجل الدخول.');
+      const creds = normalizeCredentials();
+      if (creds.error) return showAlert(creds.error, 'err');
+
+      const { data, error } = await db.auth.signUp({
+        email: creds.email,
+        password: creds.password
+      });
+      if (error) return showAlert(localizeError(error.message), 'err');
+
+      if (!data.session) {
+        const loginRes = await db.auth.signInWithPassword({
+          email: creds.email,
+          password: creds.password
+        });
+        if (loginRes.error) {
+          return showAlert('تم إنشاء الحساب، وإذا طلب تأكيد البريد فأوقف Confirm email من Supabase ثم سجل الدخول.', 'err');
+        }
+      }
+      showAlert('تم إنشاء الحساب وتسجيل الدخول بنجاح.');
     }
 
     async function signIn() {
       clearAlert();
-      const email = document.getElementById('emailInput').value.trim();
-      const password = document.getElementById('passwordInput').value;
-      const { error } = await db.auth.signInWithPassword({ email, password });
-      if (error) return showAlert(error.message, 'err');
+      const creds = normalizeCredentials();
+      if (creds.error) return showAlert(creds.error, 'err');
+
+      const { error } = await db.auth.signInWithPassword({
+        email: creds.email,
+        password: creds.password
+      });
+      if (error) return showAlert(localizeError(error.message), 'err');
+      showAlert('تم تسجيل الدخول بنجاح.');
     }
 
     async function signOut() {
+      clearAlert();
       await db.auth.signOut();
     }
 
@@ -209,30 +584,39 @@
       currentUser = session?.user || null;
 
       if (!currentUser) {
-        document.getElementById('authCard').classList.remove('hidden');
+        document.getElementById('authSection').classList.remove('hidden');
         document.getElementById('appSection').classList.add('hidden');
-        document.getElementById('logoutBtn').style.display = 'none';
+        document.getElementById('logoutBtn').classList.add('hidden');
+        document.getElementById('roleBadge').classList.add('hidden');
         document.getElementById('balanceBadge').textContent = 'الرصيد: $0.00';
         return;
       }
 
-      document.getElementById('authCard').classList.add('hidden');
+      document.getElementById('authSection').classList.add('hidden');
       document.getElementById('appSection').classList.remove('hidden');
-      document.getElementById('logoutBtn').style.display = 'inline-block';
+      document.getElementById('logoutBtn').classList.remove('hidden');
 
       await loadProfile();
       await loadTasks();
       await loadMyHistory();
+
       if (currentProfile?.role === 'admin') {
+        document.getElementById('roleBadge').classList.remove('hidden');
         document.getElementById('adminTabBtn').classList.remove('hidden');
         await loadAdminQueues();
       } else {
+        document.getElementById('roleBadge').classList.add('hidden');
         document.getElementById('adminTabBtn').classList.add('hidden');
       }
     }
 
     async function loadProfile() {
-      const { data, error } = await db.from('profiles').select('*').eq('id', currentUser.id).single();
+      const { data, error } = await db
+        .from('profiles')
+        .select('*')
+        .eq('id', currentUser.id)
+        .single();
+
       if (!error && data) {
         currentProfile = data;
         document.getElementById('balanceBadge').textContent = `الرصيد: $${Number(data.balance).toFixed(2)}`;
@@ -248,30 +632,32 @@
 
       const container = document.getElementById('tasksList');
       if (error) {
-        container.innerHTML = `<p>${error.message}</p>`;
+        container.innerHTML = `<p class="hint">${escapeHtml(localizeError(error.message))}</p>`;
         return;
       }
       if (!data.length) {
-        container.innerHTML = '<p>لا توجد مهام نشطة حالياً.</p>';
+        container.innerHTML = '<p class="hint">لا توجد مهام متاحة حالياً.</p>';
         return;
       }
 
       container.innerHTML = data.map(t => `
-        <div class="task-item">
+        <article class="task-card">
           <div>
-            <div class="meta">
-              <span>${t.platform} • ${t.action_type}</span>
-              <span class="reward">+$${Number(t.reward).toFixed(2)}</span>
+            <div class="task-top">
+              <span>${escapeHtml(PLATFORM_AR[t.platform] || t.platform)} • ${escapeHtml(ACTION_AR[t.action_type] || t.action_type)}</span>
+              <span class="reward-tag">+$${Number(t.reward).toFixed(2)}</span>
             </div>
-            <h3 style="margin:8px 0; font-size:1rem;">${escapeHtml(t.title)}</h3>
-            <p class="meta"><span>المنفذون: ${t.completions_count} / ${t.max_completions}</span></p>
+            <h3 class="task-title">${escapeHtml(t.title)}</h3>
+            <div class="task-top">
+              <span>المنفذون: ${t.completions_count} / ${t.max_completions}</span>
+            </div>
           </div>
           <div>
-            <a class="btn btn-outline" href="${escapeAttr(t.target_url)}" target="_blank" rel="noopener noreferrer" style="margin-bottom:8px; text-align:center; width:100%;">فتح الرابط</a>
+            <a class="btn btn-secondary btn-sm" style="width:100%; margin-bottom:8px;" href="${escapeAttr(t.target_url)}" target="_blank" rel="noopener noreferrer">فتح الرابط</a>
             <input type="text" id="proof-${t.id}" placeholder="اسم حسابك أو رابط الإثبات" style="margin-bottom:8px;" />
-            <button class="btn" style="width:100%;" onclick="submitTaskProof('${t.id}')">إرسال إثبات التنفيذ</button>
+            <button class="btn btn-sm" style="width:100%;" onclick="submitTaskProof('${t.id}')">إرسال الإثبات</button>
           </div>
-        </div>
+        </article>
       `).join('');
     }
 
@@ -279,7 +665,7 @@
       clearAlert();
       const input = document.getElementById(`proof-${taskId}`);
       const proofText = input?.value.trim() || '';
-      if (proofText.length < 2) return showAlert('اكتب إثبات التنفيذ أولاً.', 'err');
+      if (!proofText) return showAlert('اكتب إثبات التنفيذ أولاً.', 'err');
 
       const { error } = await db.from('task_submissions').insert({
         task_id: taskId,
@@ -287,9 +673,9 @@
         proof_text: proofText
       });
 
-      if (error) return showAlert(error.message, 'err');
+      if (error) return showAlert(localizeError(error.message), 'err');
       input.value = '';
-      showAlert('تم إرسال الإثبات للمراجعة.');
+      showAlert('تم إرسال إثبات المهمة بنجاح.');
       await loadMyHistory();
     }
 
@@ -299,16 +685,20 @@
       const accountDetails = document.getElementById('wdAccount').value.trim();
       const amount = parseFloat(document.getElementById('wdAmount').value);
 
+      if (!accountDetails || isNaN(amount) || amount <= 0) {
+        return showAlert('يرجى إدخال بيانات الحساب ومبلغ صحيح.', 'err');
+      }
+
       const { error } = await db.rpc('request_withdrawal', {
         p_method: method,
         p_account_details: accountDetails,
         p_amount: amount
       });
 
-      if (error) return showAlert(error.message, 'err');
+      if (error) return showAlert(localizeError(error.message), 'err');
       document.getElementById('wdAccount').value = '';
       document.getElementById('wdAmount').value = '';
-      showAlert('تم تسجيل طلب السحب بنجاح.');
+      showAlert('تم إرسال طلب السحب بنجاح.');
       await loadProfile();
       await loadMyHistory();
       if (currentProfile?.role === 'admin') await loadAdminQueues();
@@ -323,15 +713,15 @@
 
       document.getElementById('mySubmissions').innerHTML = (subs && subs.length)
         ? subs.map(s => `
-            <div class="list-row">
+            <div class="item-row">
               <div>
                 <strong>${escapeHtml(s.tasks?.title || 'مهمة')}</strong>
-                <div style="font-size:0.85rem; color:var(--muted);">الإثبات: ${escapeHtml(s.proof_text)} • المكافأة: $${Number(s.tasks?.reward || 0).toFixed(2)}</div>
+                <div class="hint" style="margin:2px 0 0;">الإثبات: ${escapeHtml(s.proof_text)} • المكافأة: $${Number(s.tasks?.reward || 0).toFixed(2)}</div>
               </div>
-              <span class="status">${s.status}</span>
+              <span class="status-badge st-${escapeHtml(s.status)}">${escapeHtml(STATUS_AR[s.status] || s.status)}</span>
             </div>
           `).join('')
-        : '<p style="color:var(--muted);">لا توجد مهام مرسلة بعد.</p>';
+        : '<p class="hint">لا توجد مهام مرسلة بعد.</p>';
 
       const { data: wds } = await db
         .from('withdrawals')
@@ -341,15 +731,15 @@
 
       document.getElementById('myWithdrawals').innerHTML = (wds && wds.length)
         ? wds.map(w => `
-            <div class="list-row">
+            <div class="item-row">
               <div>
-                <strong>${w.method} — $${Number(w.amount).toFixed(2)}</strong>
-                <div style="font-size:0.85rem; color:var(--muted);">الحساب: ${escapeHtml(w.account_details)}</div>
+                <strong>${escapeHtml(w.method)} — $${Number(w.amount).toFixed(2)}</strong>
+                <div class="hint" style="margin:2px 0 0;">الحساب: ${escapeHtml(w.account_details)}</div>
               </div>
-              <span class="status">${w.status}</span>
+              <span class="status-badge st-${escapeHtml(w.status)}">${escapeHtml(STATUS_AR[w.status] || w.status)}</span>
             </div>
           `).join('')
-        : '<p style="color:var(--muted);">لا توجد طلبات سحب بعد.</p>';
+        : '<p class="hint">لا توجد طلبات سحب بعد.</p>';
     }
 
     async function createTask() {
@@ -361,11 +751,15 @@
       const reward = parseFloat(document.getElementById('newTaskReward').value);
       const max_completions = parseInt(document.getElementById('newTaskMax').value, 10);
 
+      if (!title || !target_url || isNaN(reward) || reward <= 0 || isNaN(max_completions) || max_completions < 1) {
+        return showAlert('يرجى تعبئة جميع حقول المهمة بشكل صحيح.', 'err');
+      }
+
       const { error } = await db.from('tasks').insert({
         title, platform, action_type, target_url, reward, max_completions
       });
 
-      if (error) return showAlert(error.message, 'err');
+      if (error) return showAlert(localizeError(error.message), 'err');
       document.getElementById('newTaskTitle').value = '';
       document.getElementById('newTaskUrl').value = '';
       document.getElementById('newTaskReward').value = '';
@@ -382,18 +776,18 @@
 
       document.getElementById('adminSubmissions').innerHTML = (subs && subs.length)
         ? subs.map(s => `
-            <div class="list-row">
+            <div class="item-row">
               <div>
-                <strong>${escapeHtml(s.tasks?.title || '')} (+$${Number(s.tasks?.reward || 0).toFixed(2)})</strong>
-                <div style="font-size:0.85rem; color:var(--muted);">الإثبات: ${escapeHtml(s.proof_text)}</div>
+                <strong>${escapeHtml(s.tasks?.title || 'مهمة')} (+$${Number(s.tasks?.reward || 0).toFixed(2)})</strong>
+                <div class="hint" style="margin:2px 0 0;">الإثبات: ${escapeHtml(s.proof_text)}</div>
               </div>
-              <div style="display:flex; gap:8px;">
-                <button class="btn" onclick="reviewSub('${s.id}', 'approved')">قبول</button>
-                <button class="btn btn-danger" onclick="reviewSub('${s.id}', 'rejected')">رفض</button>
+              <div class="btn-row">
+                <button class="btn btn-sm" onclick="reviewSub('${s.id}', 'approved')">قبول</button>
+                <button class="btn btn-danger btn-sm" onclick="reviewSub('${s.id}', 'rejected')">رفض</button>
               </div>
             </div>
           `).join('')
-        : '<p style="color:var(--muted);">لا توجد إثباتات معلقة.</p>';
+        : '<p class="hint">لا توجد إثباتات معلقة.</p>';
 
       const { data: wds } = await db
         .from('withdrawals')
@@ -403,25 +797,25 @@
 
       document.getElementById('adminWithdrawals').innerHTML = (wds && wds.length)
         ? wds.map(w => `
-            <div class="list-row">
+            <div class="item-row">
               <div>
-                <strong>${w.method} — $${Number(w.amount).toFixed(2)}</strong>
-                <div style="font-size:0.85rem; color:var(--muted);">الحساب: ${escapeHtml(w.account_details)}</div>
+                <strong>${escapeHtml(w.method)} — $${Number(w.amount).toFixed(2)}</strong>
+                <div class="hint" style="margin:2px 0 0;">الحساب: ${escapeHtml(w.account_details)}</div>
               </div>
-              <div style="display:flex; gap:8px;">
-                <button class="btn" onclick="reviewWd('${w.id}', 'paid')">تم الدفع</button>
-                <button class="btn btn-danger" onclick="reviewWd('${w.id}', 'rejected')">رفض وإرجاع</button>
+              <div class="btn-row">
+                <button class="btn btn-sm" onclick="reviewWd('${w.id}', 'paid')">تم الدفع</button>
+                <button class="btn btn-danger btn-sm" onclick="reviewWd('${w.id}', 'rejected')">رفض وإرجاع</button>
               </div>
             </div>
           `).join('')
-        : '<p style="color:var(--muted);">لا توجد طلبات سحب معلقة.</p>';
+        : '<p class="hint">لا توجد طلبات سحب معلقة.</p>';
     }
 
     async function reviewSub(id, decision) {
       clearAlert();
       const { error } = await db.rpc('review_submission', { p_submission_id: id, p_decision: decision });
-      if (error) return showAlert(error.message, 'err');
-      showAlert('تم تحديث حالة الإثبات.');
+      if (error) return showAlert(localizeError(error.message), 'err');
+      showAlert(decision === 'approved' ? 'تم قبول الإثبات وإضافة المكافأة.' : 'تم رفض الإثبات.');
       await loadAdminQueues();
       await loadTasks();
       await loadProfile();
@@ -430,14 +824,16 @@
     async function reviewWd(id, decision) {
       clearAlert();
       const { error } = await db.rpc('review_withdrawal', { p_withdrawal_id: id, p_decision: decision });
-      if (error) return showAlert(error.message, 'err');
-      showAlert('تم تحديث حالة طلب السحب.');
+      if (error) return showAlert(localizeError(error.message), 'err');
+      showAlert(decision === 'paid' ? 'تم تأكيد الدفع.' : 'تم رفض الطلب وإرجاع الرصيد.');
       await loadAdminQueues();
       await loadProfile();
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
     }
 
     function escapeAttr(url) {
