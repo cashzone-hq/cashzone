@@ -10,65 +10,102 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #F8FAFC;
+      --bg: #F1F5F9;
       --card: #FFFFFF;
+      --soft: #F8FAFC;
       --text: #0F172A;
-      --muted: #64748B;
-      --border: #E2E8F0;
-      --blue: #2563EB;
-      --blue-dark: #1D4ED8;
-      --green: #10B981;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --blue: #1D4ED8;
+      --blue-hover: #1E40AF;
+      --blue-soft: #EFF6FF;
+      --green: #059669;
       --green-bg: #ECFDF5;
-      --red: #EF4444;
+      --red: #DC2626;
       --red-bg: #FEF2F2;
-      --amber: #D97706;
+      --amber: #B45309;
       --amber-bg: #FFFBEB;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; padding: 16px; }
-    .container { max-width: 780px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); line-height: 1.65; padding: 16px; }
+    .container { max-width: 820px; margin: 0 auto; }
+
+    /* بطاقات وحاويات */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
       margin-bottom: 16px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
     }
+
+    /* شاشة الدخول وإنشاء الحساب */
+    .auth-wrap { max-width: 440px; margin: 36px auto; }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--soft); padding: 6px; border-radius: 12px;
+      border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .auth-tab {
+      border: none; background: transparent; padding: 10px; border-radius: 9px;
+      font-weight: 800; font-size: 14px; color: var(--muted); cursor: pointer;
+    }
+    .auth-tab.active { background: var(--blue); color: #fff; }
+
+    /* الهيدر */
     .header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
       width: 46px; height: 46px; border-radius: 12px;
-      background: var(--blue); color: #fff; font-weight: 800; font-size: 22px;
+      background: linear-gradient(135deg, var(--blue), #2563EB);
+      color: #fff; font-weight: 800; font-size: 22px;
       display: grid; place-items: center;
     }
     .brand h1 { font-size: 20px; font-weight: 800; }
     .brand p { font-size: 13px; color: var(--muted); }
     .wallet-bar { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
     .balance-box {
-      background: var(--green-bg); color: #065F46; border: 1px solid #A7F3D0;
-      padding: 8px 16px; border-radius: 12px; font-weight: 800; font-size: 16px;
+      background: var(--green-bg); color: #065F46; border: 1px solid #6EE7B7;
+      padding: 8px 16px; border-radius: 12px; font-weight: 800; font-size: 15px;
     }
+
+    /* توزيع الأقسام بشكل مستقل وواضح */
+    .sections-bar {
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; margin-bottom: 16px;
+    }
+    .sec-btn {
+      white-space: nowrap; flex: 1 0 auto;
+      border: 1px solid var(--border); background: var(--soft);
+      color: var(--text); padding: 10px 14px; border-radius: 10px;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .sec-btn.active {
+      background: var(--blue); color: #fff; border-color: var(--blue);
+    }
+
+    /* أزرار وعناصر */
     .btn {
-      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700;
+      border: none; border-radius: 10px; padding: 10px 15px; font-weight: 700;
       cursor: pointer; font-size: 14px; transition: 0.15s;
     }
     .btn-primary { background: var(--blue); color: #fff; }
-    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-primary:hover { background: var(--blue-hover); }
     .btn-success { background: var(--green); color: #fff; }
     .btn-danger { background: var(--red); color: #fff; }
     .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    .btn-outline.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
-    @media (min-width: 600px) { .nav-grid { grid-template-columns: repeat(3, 1fr); } }
-    .nav-btn {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; font-weight: 700; font-size: 14px; color: var(--text); cursor: pointer;
+
+    .section-head {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px; margin-bottom: 14px;
     }
-    .nav-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .section-head h2 { font-size: 18px; font-weight: 800; }
+
     .item-card {
       border: 1px solid var(--border); border-radius: 12px; padding: 14px;
-      margin-top: 12px; background: #FAFBFD;
+      margin-top: 12px; background: var(--soft);
     }
     .badge {
       display: inline-block; padding: 3px 10px; border-radius: 999px;
@@ -77,13 +114,17 @@
     .b-pending { background: var(--amber-bg); color: var(--amber); }
     .b-approved { background: var(--green-bg); color: #047857; }
     .b-rejected { background: var(--red-bg); color: var(--red); }
+
     input, select, textarea {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border);
       border-radius: 10px; margin-top: 6px; margin-bottom: 12px; font-size: 14px;
-      background: #fff; color: var(--text);
+      background: var(--soft); color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--blue-soft); border-color: var(--blue); background: #fff;
     }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .reward { color: #059669; font-weight: 800; }
+    .reward { color: var(--green); font-weight: 800; font-size: 15px; }
     .muted { color: var(--muted); font-size: 13px; }
     .hidden { display: none !important; }
     .toast {
@@ -96,27 +137,31 @@
 <body>
 <div class="container">
 
-  <!-- شاشة الدخول / التسجيل -->
-  <div id="auth-box" class="card">
-    <div class="brand" style="margin-bottom: 14px;">
+  <!-- 1. واجهة الدخول وإنشاء الحساب المنفصلة -->
+  <div id="auth-box" class="card auth-wrap">
+    <div class="brand" style="margin-bottom: 16px;">
       <div class="logo">T</div>
       <div>
         <h1>تفاعل زون</h1>
         <p>منصة المهام والرصيد</p>
       </div>
     </div>
-    <p class="muted" style="margin-bottom: 12px;">سجّل دخولك أو أنشئ حساباً جديداً للبدء بتنفيذ المهام وكسب الرصيد.</p>
+
+    <div class="auth-tabs">
+      <button id="tab-login-btn" class="auth-tab active" onclick="switchAuthMode('login')">تسجيل الدخول</button>
+      <button id="tab-signup-btn" class="auth-tab" onclick="switchAuthMode('signup')">إنشاء حساب</button>
+    </div>
+
     <label>البريد الإلكتروني</label>
     <input type="email" id="auth-email" placeholder="example@gmail.com" />
     <label>كلمة المرور</label>
     <input type="password" id="auth-password" placeholder="••••••••" />
-    <div class="row">
-      <button class="btn btn-primary" style="flex:1" onclick="signIn()">تسجيل الدخول</button>
-      <button class="btn btn-outline" style="flex:1" onclick="signUp()">حساب جديد</button>
-    </div>
+
+    <button id="login-submit-btn" class="btn btn-primary" style="width:100%;" onclick="signIn()">دخول إلى الحساب</button>
+    <button id="signup-submit-btn" class="btn btn-success hidden" style="width:100%;" onclick="signUp()">إنشاء حساب جديد</button>
   </div>
 
-  <!-- المنصة بعد الدخول -->
+  <!-- 2. واجهة المنصة بعد الدخول -->
   <div id="app-box" class="hidden">
     <div class="card">
       <div class="header-top">
@@ -135,26 +180,30 @@
       </div>
     </div>
 
-    <!-- الأقسام الخمسة -->
-    <div class="nav-grid">
-      <button class="nav-btn active" data-tab="tasks" onclick="showTab('tasks')">المهام</button>
-      <button class="nav-btn" data-tab="withdraw" onclick="showTab('withdraw')">السحب</button>
-      <button class="nav-btn" data-tab="referral" onclick="showTab('referral')">الإحالة</button>
-      <button class="nav-btn" data-tab="history" onclick="showTab('history')">سجل الطلبات</button>
-      <button class="nav-btn" data-tab="terms" onclick="showTab('terms')">الشروط والقانون</button>
+    <!-- شريط الأقسام المستقلة -->
+    <div class="sections-bar">
+      <button class="sec-btn active" data-tab="tasks" onclick="showTab('tasks')">المهام</button>
+      <button class="sec-btn" data-tab="withdraw" onclick="showTab('withdraw')">السحب</button>
+      <button class="sec-btn" data-tab="referral" onclick="showTab('referral')">الإحالة</button>
+      <button class="sec-btn" data-tab="history" onclick="showTab('history')">سجل الطلبات</button>
+      <button class="sec-btn" data-tab="terms" onclick="showTab('terms')">الشروط والقانون</button>
     </div>
 
-    <!-- 1. قسم المهام -->
+    <!-- قسم المهام -->
     <div id="tab-tasks" class="card">
-      <h2>قسم المهام</h2>
-      <p class="muted">المهام المتاحة حالياً وإرسال إثبات التنفيذ.</p>
+      <div class="section-head">
+        <h2>قسم المهام</h2>
+        <p class="muted">المهام المتاحة حالياً وإرسال إثبات التنفيذ.</p>
+      </div>
       <div id="tasks-list"></div>
     </div>
 
-    <!-- 2. قسم السحب -->
+    <!-- قسم السحب -->
     <div id="tab-withdraw" class="card hidden">
-      <h2>طلب سحب الرصيد</h2>
-      <p class="muted">أدخل المبلغ ووسيلة السحب وعنوان المحفظة.</p>
+      <div class="section-head">
+        <h2>طلب سحب الرصيد</h2>
+        <p class="muted">أدخل المبلغ ووسيلة السحب وعنوان المحفظة.</p>
+      </div>
       <label>المبلغ (USD)</label>
       <input type="number" id="wd-amount" step="0.01" min="1" placeholder="10.00" />
       <label>وسيلة السحب</label>
@@ -168,28 +217,36 @@
       <button class="btn btn-success" onclick="submitWithdrawal()">إرسال طلب السحب</button>
     </div>
 
-    <!-- 3. قسم الإحالة -->
+    <!-- قسم الإحالة -->
     <div id="tab-referral" class="card hidden">
-      <h2>نظام الإحالة</h2>
-      <p class="muted">شارك كود الإحالة الخاص بك مع أصدقائك.</p>
+      <div class="section-head">
+        <h2>نظام الإحالة</h2>
+        <p class="muted">شارك كود الإحالة الخاص بك مع أصدقائك.</p>
+      </div>
       <div class="item-card">
         <div>كود الإحالة الخاص بك:</div>
         <strong id="ref-code-box" style="font-size: 18px; color: var(--blue);">---</strong>
       </div>
     </div>
 
-    <!-- 4. سجل الطلبات -->
+    <!-- قسم سجل الطلبات -->
     <div id="tab-history" class="card hidden">
-      <h2>سجل الطلبات</h2>
-      <h3 style="margin-top: 14px; font-size: 16px;">إثباتات المهام</h3>
+      <div class="section-head">
+        <h2>سجل الطلبات</h2>
+        <p class="muted">متابعة حالة إثباتات المهام وطلبات السحب.</p>
+      </div>
+      <h3 style="margin-top: 10px; font-size: 16px;">إثباتات المهام</h3>
       <div id="my-submissions"></div>
       <h3 style="margin-top: 18px; font-size: 16px;">طلبات السحب</h3>
       <div id="my-withdrawals"></div>
     </div>
 
-    <!-- 5. الشروط والقانون -->
+    <!-- قسم الشروط والقانون -->
     <div id="tab-terms" class="card hidden">
-      <h2>الشروط والقانون</h2>
+      <div class="section-head">
+        <h2>الشروط والقانون</h2>
+        <p class="muted">القواعد الأساسية لاستخدام المنصة.</p>
+      </div>
       <div class="item-card">
         <p>• تنفيذ المهمة فعلياً وإرسال إثبات صحيح؛ يُرفض أي إثبات وهمي أو مكرر ولا تُضاف مكافأته.</p>
         <p>• يُمنع إنشاء حسابات متعددة بقصد التلاعب أو تكرار المكافآت.</p>
@@ -197,10 +254,13 @@
       </div>
     </div>
 
-    <!-- لوحة الإدارة -->
+    <!-- لوحة الإدارة المستقلة -->
     <div id="tab-admin" class="card hidden">
-      <h2>لوحة الإدارة</h2>
-      <h3 style="margin-top: 14px; font-size: 16px;">إضافة مهمة جديدة</h3>
+      <div class="section-head">
+        <h2>لوحة الإدارة</h2>
+        <p class="muted">إضافة المهام ومراجعة الإثباتات وطلبات السحب.</p>
+      </div>
+      <h3 style="margin-top: 10px; font-size: 16px;">إضافة مهمة جديدة</h3>
       <label>عنوان المهمة</label>
       <input type="text" id="task-title" placeholder="مثال: متابعة صفحة أو تسجيل في موقع" />
       <label>شرح المهمة والمطلوب</label>
@@ -237,6 +297,14 @@
     setTimeout(() => el.classList.add("hidden"), 2800);
   }
 
+  function switchAuthMode(mode) {
+    const isLogin = mode === "login";
+    document.getElementById("tab-login-btn").classList.toggle("active", isLogin);
+    document.getElementById("tab-signup-btn").classList.toggle("active", !isLogin);
+    document.getElementById("login-submit-btn").classList.toggle("hidden", !isLogin);
+    document.getElementById("signup-submit-btn").classList.toggle("hidden", isLogin);
+  }
+
   function statusBadge(st) {
     if (st === "approved") return `<span class="badge b-approved">مقبول</span>`;
     if (st === "rejected") return `<span class="badge b-rejected">مرفوض</span>`;
@@ -247,7 +315,7 @@
     ["tasks", "withdraw", "referral", "history", "terms", "admin"].forEach(t => {
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
     });
-    document.querySelectorAll(".nav-btn").forEach(btn => {
+    document.querySelectorAll(".sec-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.tab === tab);
     });
     if (tab === "tasks") loadTasks();
@@ -260,7 +328,7 @@
     const password = document.getElementById("auth-password").value;
     const { error } = await sb.auth.signUp({ email, password });
     if (error) return toast(error.message);
-    toast("تم إنشاء الحساب! تحقق من بريدك أو سجل الدخول.");
+    toast("تم إنشاء الحساب بنجاح");
   }
 
   async function signIn() {
@@ -311,7 +379,7 @@
 
     const box = document.getElementById("tasks-list");
     if (error) return box.innerHTML = `<p class="muted">${error.message}</p>`;
-    if (!tasks.length) return box.innerHTML = `<p class="muted" style="margin-top:12px;">لا توجد مهام متاحة حالياً.</p>`;
+    if (!tasks.length) return box.innerHTML = `<p class="muted">لا توجد مهام متاحة حالياً.</p>`;
 
     box.innerHTML = tasks.map(t => `
       <div class="item-card">
