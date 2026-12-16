@@ -514,11 +514,11 @@
   }
 
   async function loadStats() {
-    const { data: subs } = await sb
+    const { data: subs, error } = await sb
       .from("submissions")
       .select("task_id, status")
       .eq("user_id", currentUser.id);
-    if (!subs) return;
+    if (error || !subs) return;
     mySubmissionMap = {};
     subs.forEach(s => { mySubmissionMap[s.task_id] = s.status; });
     document.getElementById("stat-approved").textContent = subs.filter(s => s.status === "approved").length;
@@ -543,29 +543,15 @@
       .eq("is_active", true)
       .order("created_at", { ascending: false });
 
-    const { data: approvedSubs } = await sb
-      .from("submissions")
-      .select("task_id")
-      .eq("status", "approved");
-
-    const counts = {};
-    (approvedSubs || []).forEach(s => { counts[s.task_id] = (counts[s.task_id] || 0) + 1; });
-
     const box = document.getElementById("tasks-list");
     if (error) return box.innerHTML = `<p class="muted">${translateError(error.message)}</p>`;
 
-    const available = (tasks || []).filter(t => {
-      if (isTaskExpired(t)) return false;
-      if (t.max_completions && (counts[t.id] || 0) >= t.max_completions) return false;
-      return true;
-    });
-
+    const available = (tasks || []).filter(t => !isTaskExpired(t));
     if (!available.length) return box.innerHTML = `<p class="muted">لا توجد مهام متاحة حالياً.</p>`;
 
     box.innerHTML = available.map(t => {
-      const doneCount = counts[t.id] || 0;
       const alreadyStatus = mySubmissionMap[t.id];
-      const limitTag = t.max_completions ? `<span class="tag">المنفذون: ${doneCount}/${t.max_completions}</span>` : "";
+      const limitTag = t.max_completions ? `<span class="tag">حد المنفذين: ${t.max_completions}</span>` : "";
       const expTag = t.expires_at ? `<span class="tag">ينتهي: ${new Date(t.expires_at).toLocaleString("ar-EG")}</span>` : "";
 
       let actionHtml = "";
