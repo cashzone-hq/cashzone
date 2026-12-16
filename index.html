@@ -39,7 +39,6 @@
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
 
-    /* واجهة الدخول والتسجيل */
     .auth-wrap { max-width: 480px; margin: 24px auto; }
     .auth-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
@@ -58,7 +57,6 @@
     }
     .rules-box strong { color: var(--text); display: block; margin-bottom: 4px; }
 
-    /* الهيدر */
     .header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
@@ -78,7 +76,6 @@
       padding: 7px 14px; border-radius: 10px; font-weight: 800; font-size: 15px;
     }
 
-    /* تخطيط قائمة جانبية + محتوى مستقل */
     .app-layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
     @media (min-width: 760px) {
       .app-layout { grid-template-columns: 225px 1fr; align-items: start; }
@@ -95,7 +92,6 @@
     }
     .menu-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 
-    /* أزرار وعناصر */
     .btn {
       border: none; border-radius: 10px; padding: 10px 15px; font-weight: 700;
       cursor: pointer; font-size: 14px; transition: 0.15s;
@@ -139,14 +135,13 @@
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
       background: var(--text); color: #fff; padding: 10px 18px; border-radius: 10px;
-      font-size: 14px; font-weight: 700; z-index: 999;
+      font-size: 14px; font-weight: 700; z-index: 999; max-width: 92%; text-align: center;
     }
   </style>
 </head>
 <body>
 <div class="container">
 
-  <!-- 1. شاشة الدخول وإنشاء الحساب مع الشرح والقوانين -->
   <div id="auth-box" class="card auth-wrap">
     <div class="brand" style="margin-bottom: 14px;">
       <div class="logo">T</div>
@@ -186,7 +181,6 @@
     </div>
   </div>
 
-  <!-- 2. واجهة المنصة بعد الدخول -->
   <div id="app-box" class="hidden">
     <div class="card">
       <div class="header-top">
@@ -195,7 +189,7 @@
           <div>
             <h1>تفاعل زون</h1>
             <p id="user-email-label">---</p>
-            <div class="id-tag">ID: <span id="user-id-label">---</span></div>
+            <div class="id-tag">رقم الحساب: <span id="user-id-label">---</span></div>
           </div>
         </div>
         <button class="btn btn-outline" onclick="signOut()">خروج</button>
@@ -206,7 +200,6 @@
     </div>
 
     <div class="app-layout">
-      <!-- القائمة الجانبية للأقسام -->
       <div class="card side-menu">
         <button class="menu-btn active" data-tab="tasks" onclick="showTab('tasks')">المهام</button>
         <button class="menu-btn" data-tab="withdraw" onclick="showTab('withdraw')">السحب</button>
@@ -216,7 +209,6 @@
         <button id="admin-tab-btn" class="menu-btn hidden" data-tab="admin" onclick="showTab('admin')">لوحة الإدارة</button>
       </div>
 
-      <!-- المحتوى المستقل لكل قسم -->
       <div>
         <div id="tab-tasks" class="card">
           <div class="section-head">
@@ -316,6 +308,15 @@
   let currentUser = null;
   let currentProfile = null;
 
+  function translateError(msg) {
+    const m = (msg || "").toLowerCase();
+    if (m.includes("invalid login credentials")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة";
+    if (m.includes("user already registered")) return "هذا البريد الإلكتروني مسجل مسبقاً";
+    if (m.includes("password should be at least")) return "كلمة المرور يجب أن تكون 6 أحرف على الأقل";
+    if (m.includes("email not confirmed")) return "يرجى تأكيد البريد الإلكتروني أولاً";
+    return "حدث خطأ أثناء تنفيذ العملية، حاول مرة أخرى";
+  }
+
   function toast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg;
@@ -354,9 +355,10 @@
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
     const refCode = document.getElementById("auth-referral").value.trim() || null;
+    if (!email || !password) return toast("أدخل البريد الإلكتروني وكلمة المرور");
 
     const { data, error } = await sb.auth.signUp({ email, password });
-    if (error) return toast(error.message);
+    if (error) return toast(translateError(error.message));
 
     if (data?.user && refCode) {
       await sb.from("profiles").update({ referred_by: refCode }).eq("id", data.user.id);
@@ -367,8 +369,10 @@
   async function signIn() {
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
+    if (!email || !password) return toast("أدخل البريد الإلكتروني وكلمة المرور");
+
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) return toast(error.message);
+    if (error) return toast(translateError(error.message));
     toast("تم تسجيل الدخول");
   }
 
@@ -396,7 +400,7 @@
       .eq("id", currentUser.id)
       .single();
 
-    if (error) return toast(error.message);
+    if (error) return toast(translateError(error.message));
     currentProfile = profile;
     document.getElementById("user-balance").textContent = Number(profile.balance || 0).toFixed(2);
     document.getElementById("ref-code-box").textContent = profile.referral_code || "---";
@@ -413,7 +417,7 @@
       .order("created_at", { ascending: false });
 
     const box = document.getElementById("tasks-list");
-    if (error) return box.innerHTML = `<p class="muted">${error.message}</p>`;
+    if (error) return box.innerHTML = `<p class="muted">${translateError(error.message)}</p>`;
     if (!tasks.length) return box.innerHTML = `<p class="muted">لا توجد مهام متاحة حالياً.</p>`;
 
     box.innerHTML = tasks.map(t => `
@@ -439,7 +443,7 @@
       task_id: taskId,
       proof
     });
-    if (error) return toast(error.message);
+    if (error) return toast(translateError(error.message));
     input.value = "";
     toast("تم إرسال الإثبات وهو قيد المراجعة");
   }
@@ -457,7 +461,7 @@
       method,
       wallet_address: wallet
     });
-    if (error) return toast(error.message);
+    if (error) return toast(translateError(error.message));
     document.getElementById("wd-amount").value = "";
     document.getElementById("wd-wallet").value = "";
     toast("تم إرسال طلب السحب");
@@ -509,7 +513,7 @@
     if (!title || !reward || reward <= 0) return toast("أدخل عنوان المهمة والمكافأة");
 
     const { error } = await sb.from("tasks").insert({ title, description, reward, link });
-    if (error) return toast(error.message);
+    if (error) return toast(translateError(error.message));
     document.getElementById("task-title").value = "";
     document.getElementById("task-desc").value = "";
     document.getElementById("task-reward").value = "";
@@ -566,7 +570,7 @@
 
   async function approveSub(subId) {
     const { error } = await sb.rpc("approve_submission", { sub_id: subId });
-    if (error) return toast(error.message);
+    if (error) return toast(translateError(error.message));
     toast("تم قبول المهمة وإضافة المكافأة");
     loadAdminData();
     refreshSession();
@@ -574,7 +578,7 @@
 
   async function rejectSub(subId) {
     const { error } = await sb.from("submissions").update({ status: "rejected" }).eq("id", subId);
-    if (error) return toast(error.message);
+    if (error) return toast(translateError(error.message));
     toast("تم رفض الإثبات");
     loadAdminData();
   }
@@ -582,9 +586,9 @@
   async function approveWd(wdId, userId, amount, currentBal) {
     if (currentBal < amount) return toast("رصيد المستخدم الحالي أقل من مبلغ السحب");
     const { error: balErr } = await sb.from("profiles").update({ balance: currentBal - amount }).eq("id", userId);
-    if (balErr) return toast(balErr.message);
+    if (balErr) return toast(translateError(balErr.message));
     const { error: wdErr } = await sb.from("withdrawals").update({ status: "approved" }).eq("id", wdId);
-    if (wdErr) return toast(wdErr.message);
+    if (wdErr) return toast(translateError(wdErr.message));
     toast("تم اعتماد السحب وخصم الرصيد");
     loadAdminData();
     refreshSession();
@@ -592,7 +596,7 @@
 
   async function rejectWd(wdId) {
     const { error } = await sb.from("withdrawals").update({ status: "rejected" }).eq("id", wdId);
-    if (error) return toast(error.message);
+    if (error) return toast(translateError(error.message));
     toast("تم رفض طلب السحب");
     loadAdminData();
   }
