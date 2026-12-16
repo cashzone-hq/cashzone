@@ -10,81 +10,90 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #F1F5F9;
+      --bg: #EEF2F6;
       --card: #FFFFFF;
       --soft: #F8FAFC;
       --text: #0F172A;
       --muted: #475569;
       --border: #CBD5E1;
-      --blue: #1D4ED8;
-      --blue-hover: #1E40AF;
+      --blue: #1E3A8A;
+      --blue-hover: #172554;
       --blue-soft: #EFF6FF;
-      --green: #059669;
+      --green: #047857;
       --green-bg: #ECFDF5;
-      --red: #DC2626;
+      --red: #B91C1C;
       --red-bg: #FEF2F2;
       --amber: #B45309;
       --amber-bg: #FFFBEB;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.65; padding: 16px; }
-    .container { max-width: 820px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); line-height: 1.65; padding: 14px; }
+    .container { max-width: 980px; margin: 0 auto; }
 
-    /* بطاقات وحاويات */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
 
-    /* شاشة الدخول وإنشاء الحساب */
-    .auth-wrap { max-width: 440px; margin: 36px auto; }
+    /* واجهة الدخول والتسجيل */
+    .auth-wrap { max-width: 480px; margin: 24px auto; }
     .auth-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      background: var(--soft); padding: 6px; border-radius: 12px;
-      border: 1px solid var(--border); margin-bottom: 18px;
+      background: var(--soft); padding: 6px; border-radius: 10px;
+      border: 1px solid var(--border); margin-bottom: 16px;
     }
     .auth-tab {
-      border: none; background: transparent; padding: 10px; border-radius: 9px;
+      border: none; background: transparent; padding: 10px; border-radius: 8px;
       font-weight: 800; font-size: 14px; color: var(--muted); cursor: pointer;
     }
     .auth-tab.active { background: var(--blue); color: #fff; }
+    .rules-box {
+      background: var(--soft); border: 1px solid var(--border);
+      border-right: 4px solid var(--blue); border-radius: 10px;
+      padding: 12px 14px; margin-top: 14px; font-size: 13px; color: var(--muted);
+    }
+    .rules-box strong { color: var(--text); display: block; margin-bottom: 4px; }
 
     /* الهيدر */
     .header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
-      width: 46px; height: 46px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--blue), #2563EB);
-      color: #fff; font-weight: 800; font-size: 22px;
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--blue); color: #fff; font-weight: 800; font-size: 20px;
       display: grid; place-items: center;
     }
-    .brand h1 { font-size: 20px; font-weight: 800; }
-    .brand p { font-size: 13px; color: var(--muted); }
-    .wallet-bar { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .brand h1 { font-size: 19px; font-weight: 800; }
+    .brand p { font-size: 12.5px; color: var(--muted); }
+    .id-tag {
+      display: inline-block; background: var(--soft); border: 1px solid var(--border);
+      padding: 2px 8px; border-radius: 6px; font-size: 11.5px; color: var(--muted); margin-top: 4px;
+    }
+    .wallet-bar { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
     .balance-box {
-      background: var(--green-bg); color: #065F46; border: 1px solid #6EE7B7;
-      padding: 8px 16px; border-radius: 12px; font-weight: 800; font-size: 15px;
+      background: var(--green-bg); color: var(--green); border: 1px solid #A7F3D0;
+      padding: 7px 14px; border-radius: 10px; font-weight: 800; font-size: 15px;
     }
 
-    /* توزيع الأقسام بشكل مستقل وواضح */
-    .sections-bar {
-      display: flex; gap: 8px; overflow-x: auto; padding: 10px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; margin-bottom: 16px;
+    /* تخطيط قائمة جانبية + محتوى مستقل */
+    .app-layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 760px) {
+      .app-layout { grid-template-columns: 225px 1fr; align-items: start; }
     }
-    .sec-btn {
-      white-space: nowrap; flex: 1 0 auto;
+    .side-menu { display: flex; flex-direction: row; gap: 8px; overflow-x: auto; padding: 12px; }
+    @media (min-width: 760px) {
+      .side-menu { flex-direction: column; overflow-x: visible; position: sticky; top: 14px; }
+    }
+    .menu-btn {
+      white-space: nowrap; text-align: right;
       border: 1px solid var(--border); background: var(--soft);
       color: var(--text); padding: 10px 14px; border-radius: 10px;
       font-weight: 700; font-size: 14px; cursor: pointer;
     }
-    .sec-btn.active {
-      background: var(--blue); color: #fff; border-color: var(--blue);
-    }
+    .menu-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 
     /* أزرار وعناصر */
     .btn {
@@ -104,7 +113,7 @@
     .section-head h2 { font-size: 18px; font-weight: 800; }
 
     .item-card {
-      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      border: 1px solid var(--border); border-radius: 10px; padding: 14px;
       margin-top: 12px; background: var(--soft);
     }
     .badge {
@@ -112,12 +121,12 @@
       font-size: 12px; font-weight: 700;
     }
     .b-pending { background: var(--amber-bg); color: var(--amber); }
-    .b-approved { background: var(--green-bg); color: #047857; }
+    .b-approved { background: var(--green-bg); color: var(--green); }
     .b-rejected { background: var(--red-bg); color: var(--red); }
 
     input, select, textarea {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border);
-      border-radius: 10px; margin-top: 6px; margin-bottom: 12px; font-size: 14px;
+      border-radius: 10px; margin-top: 5px; margin-bottom: 12px; font-size: 14px;
       background: var(--soft); color: var(--text);
     }
     input:focus, select:focus, textarea:focus {
@@ -137,15 +146,19 @@
 <body>
 <div class="container">
 
-  <!-- 1. واجهة الدخول وإنشاء الحساب المنفصلة -->
+  <!-- 1. شاشة الدخول وإنشاء الحساب مع الشرح والقوانين -->
   <div id="auth-box" class="card auth-wrap">
-    <div class="brand" style="margin-bottom: 16px;">
+    <div class="brand" style="margin-bottom: 14px;">
       <div class="logo">T</div>
       <div>
         <h1>تفاعل زون</h1>
-        <p>منصة المهام والرصيد</p>
+        <p>منصة تنفيذ المهام وإدارة الرصيد</p>
       </div>
     </div>
+
+    <p class="muted" style="margin-bottom: 14px;">
+      نفّذ المهام المطلوبة بدقة، أرسل إثبات التنفيذ للمراجعة، واستلم مكافأتك في رصيدك بعد التحقق.
+    </p>
 
     <div class="auth-tabs">
       <button id="tab-login-btn" class="auth-tab active" onclick="switchAuthMode('login')">تسجيل الدخول</button>
@@ -154,11 +167,23 @@
 
     <label>البريد الإلكتروني</label>
     <input type="email" id="auth-email" placeholder="example@gmail.com" />
+
     <label>كلمة المرور</label>
     <input type="password" id="auth-password" placeholder="••••••••" />
 
-    <button id="login-submit-btn" class="btn btn-primary" style="width:100%;" onclick="signIn()">دخول إلى الحساب</button>
-    <button id="signup-submit-btn" class="btn btn-success hidden" style="width:100%;" onclick="signUp()">إنشاء حساب جديد</button>
+    <div id="referral-input-wrap" class="hidden">
+      <label>كود الإحالة (اختياري)</label>
+      <input type="text" id="auth-referral" placeholder="أدخل كود الإحالة إن وُجد" />
+    </div>
+
+    <button id="login-submit-btn" class="btn btn-primary" style="width:100%;" onclick="signIn()">تسجيل الدخول</button>
+    <button id="signup-submit-btn" class="btn btn-success hidden" style="width:100%;" onclick="signUp()">إنشاء الحساب</button>
+
+    <div class="rules-box">
+      <strong>قوانين أساسية قبل البدء:</strong>
+      <p>• يُمنع إنشاء أكثر من حساب لنفس الشخص أو استخدام إثباتات مزيفة أو مكررة.</p>
+      <p>• تُضاف المكافأة للرصيد فقط بعد مراجعة الإدارة وقبول الإثبات.</p>
+    </div>
   </div>
 
   <!-- 2. واجهة المنصة بعد الدخول -->
@@ -169,113 +194,114 @@
           <div class="logo">T</div>
           <div>
             <h1>تفاعل زون</h1>
-            <p id="user-email-label">منصة المهام والرصيد</p>
+            <p id="user-email-label">---</p>
+            <div class="id-tag">ID: <span id="user-id-label">---</span></div>
           </div>
         </div>
         <button class="btn btn-outline" onclick="signOut()">خروج</button>
       </div>
       <div class="wallet-bar">
         <div class="balance-box">الرصيد: <span id="user-balance">0.00</span> USD</div>
-        <button id="admin-tab-btn" class="btn btn-primary hidden" onclick="showTab('admin')">لوحة الإدارة</button>
       </div>
     </div>
 
-    <!-- شريط الأقسام المستقلة -->
-    <div class="sections-bar">
-      <button class="sec-btn active" data-tab="tasks" onclick="showTab('tasks')">المهام</button>
-      <button class="sec-btn" data-tab="withdraw" onclick="showTab('withdraw')">السحب</button>
-      <button class="sec-btn" data-tab="referral" onclick="showTab('referral')">الإحالة</button>
-      <button class="sec-btn" data-tab="history" onclick="showTab('history')">سجل الطلبات</button>
-      <button class="sec-btn" data-tab="terms" onclick="showTab('terms')">الشروط والقانون</button>
-    </div>
-
-    <!-- قسم المهام -->
-    <div id="tab-tasks" class="card">
-      <div class="section-head">
-        <h2>قسم المهام</h2>
-        <p class="muted">المهام المتاحة حالياً وإرسال إثبات التنفيذ.</p>
+    <div class="app-layout">
+      <!-- القائمة الجانبية للأقسام -->
+      <div class="card side-menu">
+        <button class="menu-btn active" data-tab="tasks" onclick="showTab('tasks')">المهام</button>
+        <button class="menu-btn" data-tab="withdraw" onclick="showTab('withdraw')">السحب</button>
+        <button class="menu-btn" data-tab="referral" onclick="showTab('referral')">الإحالة</button>
+        <button class="menu-btn" data-tab="history" onclick="showTab('history')">سجل الطلبات</button>
+        <button class="menu-btn" data-tab="terms" onclick="showTab('terms')">الشروط والقانون</button>
+        <button id="admin-tab-btn" class="menu-btn hidden" data-tab="admin" onclick="showTab('admin')">لوحة الإدارة</button>
       </div>
-      <div id="tasks-list"></div>
-    </div>
 
-    <!-- قسم السحب -->
-    <div id="tab-withdraw" class="card hidden">
-      <div class="section-head">
-        <h2>طلب سحب الرصيد</h2>
-        <p class="muted">أدخل المبلغ ووسيلة السحب وعنوان المحفظة.</p>
-      </div>
-      <label>المبلغ (USD)</label>
-      <input type="number" id="wd-amount" step="0.01" min="1" placeholder="10.00" />
-      <label>وسيلة السحب</label>
-      <select id="wd-method">
-        <option value="USDT (TRC20)">USDT (TRC20)</option>
-        <option value="Payeer">Payeer</option>
-        <option value="Binance Pay">Binance Pay</option>
-      </select>
-      <label>عنوان المحفظة / الحساب</label>
-      <input type="text" id="wd-wallet" placeholder="أدخل عنوان المحفظة بدقة" />
-      <button class="btn btn-success" onclick="submitWithdrawal()">إرسال طلب السحب</button>
-    </div>
+      <!-- المحتوى المستقل لكل قسم -->
+      <div>
+        <div id="tab-tasks" class="card">
+          <div class="section-head">
+            <h2>قسم المهام</h2>
+            <p class="muted">اختر مهمة متاحة، نفّذ المطلوب، وأرسل الإثبات للمراجعة.</p>
+          </div>
+          <div id="tasks-list"></div>
+        </div>
 
-    <!-- قسم الإحالة -->
-    <div id="tab-referral" class="card hidden">
-      <div class="section-head">
-        <h2>نظام الإحالة</h2>
-        <p class="muted">شارك كود الإحالة الخاص بك مع أصدقائك.</p>
-      </div>
-      <div class="item-card">
-        <div>كود الإحالة الخاص بك:</div>
-        <strong id="ref-code-box" style="font-size: 18px; color: var(--blue);">---</strong>
-      </div>
-    </div>
+        <div id="tab-withdraw" class="card hidden">
+          <div class="section-head">
+            <h2>طلب سحب الرصيد</h2>
+            <p class="muted">أدخل المبلغ ووسيلة السحب وعنوان المحفظة بدقة.</p>
+          </div>
+          <label>المبلغ (USD)</label>
+          <input type="number" id="wd-amount" step="0.01" min="1" placeholder="10.00" />
+          <label>وسيلة السحب</label>
+          <select id="wd-method">
+            <option value="USDT (TRC20)">USDT (TRC20)</option>
+            <option value="Payeer">Payeer</option>
+            <option value="Binance Pay">Binance Pay</option>
+          </select>
+          <label>عنوان المحفظة / الحساب</label>
+          <input type="text" id="wd-wallet" placeholder="أدخل عنوان المحفظة بدقة" />
+          <button class="btn btn-success" onclick="submitWithdrawal()">إرسال طلب السحب</button>
+        </div>
 
-    <!-- قسم سجل الطلبات -->
-    <div id="tab-history" class="card hidden">
-      <div class="section-head">
-        <h2>سجل الطلبات</h2>
-        <p class="muted">متابعة حالة إثباتات المهام وطلبات السحب.</p>
-      </div>
-      <h3 style="margin-top: 10px; font-size: 16px;">إثباتات المهام</h3>
-      <div id="my-submissions"></div>
-      <h3 style="margin-top: 18px; font-size: 16px;">طلبات السحب</h3>
-      <div id="my-withdrawals"></div>
-    </div>
+        <div id="tab-referral" class="card hidden">
+          <div class="section-head">
+            <h2>نظام الإحالة</h2>
+            <p class="muted">شارك كود الإحالة الخاص بك ليدخله المدعو عند إنشاء حسابه.</p>
+          </div>
+          <div class="item-card">
+            <div class="muted">كود الإحالة الخاص بك:</div>
+            <strong id="ref-code-box" style="font-size: 18px; color: var(--blue);">---</strong>
+            <div class="muted" style="margin-top: 8px;">تمت إحالتك بواسطة: <span id="referred-by-box">لا يوجد</span></div>
+          </div>
+        </div>
 
-    <!-- قسم الشروط والقانون -->
-    <div id="tab-terms" class="card hidden">
-      <div class="section-head">
-        <h2>الشروط والقانون</h2>
-        <p class="muted">القواعد الأساسية لاستخدام المنصة.</p>
-      </div>
-      <div class="item-card">
-        <p>• تنفيذ المهمة فعلياً وإرسال إثبات صحيح؛ يُرفض أي إثبات وهمي أو مكرر ولا تُضاف مكافأته.</p>
-        <p>• يُمنع إنشاء حسابات متعددة بقصد التلاعب أو تكرار المكافآت.</p>
-        <p>• تتم مراجعة طلبات المهام والسحب والتحقق منها قبل اعتمادها.</p>
-      </div>
-    </div>
+        <div id="tab-history" class="card hidden">
+          <div class="section-head">
+            <h2>سجل الطلبات</h2>
+            <p class="muted">حالة إثباتات المهام وطلبات السحب الخاصة بك.</p>
+          </div>
+          <h3 style="margin-top: 8px; font-size: 16px;">إثباتات المهام</h3>
+          <div id="my-submissions"></div>
+          <h3 style="margin-top: 18px; font-size: 16px;">طلبات السحب</h3>
+          <div id="my-withdrawals"></div>
+        </div>
 
-    <!-- لوحة الإدارة المستقلة -->
-    <div id="tab-admin" class="card hidden">
-      <div class="section-head">
-        <h2>لوحة الإدارة</h2>
-        <p class="muted">إضافة المهام ومراجعة الإثباتات وطلبات السحب.</p>
+        <div id="tab-terms" class="card hidden">
+          <div class="section-head">
+            <h2>الشروط والقانون</h2>
+            <p class="muted">التزامك بهذه الشروط شرط لاستمرار الحساب وصرف الأرباح.</p>
+          </div>
+          <div class="item-card">
+            <p>• تنفيذ المهمة فعلياً وإرسال إثبات صحيح؛ يُرفض أي إثبات وهمي أو مكرر ولا تُضاف مكافأته.</p>
+            <p>• يُمنع إنشاء حسابات متعددة بقصد التلاعب أو تكرار المكافآت.</p>
+            <p>• تتم مراجعة طلبات المهام والسحب يدوياً قبل اعتمادها.</p>
+          </div>
+        </div>
+
+        <div id="tab-admin" class="card hidden">
+          <div class="section-head">
+            <h2>لوحة الإدارة</h2>
+            <p class="muted">نشر المهام ومراجعة إثباتات التنفيذ وطلبات السحب.</p>
+          </div>
+          <h3 style="margin-top: 8px; font-size: 16px;">إضافة مهمة جديدة</h3>
+          <label>عنوان المهمة</label>
+          <input type="text" id="task-title" placeholder="مثال: تسجيل في موقع أو متابعة حساب" />
+          <label>شرح المهمة والمطلوب</label>
+          <textarea id="task-desc" rows="2" placeholder="اكتب المطلوب والإثبات بدقة"></textarea>
+          <label>المكافأة (USD)</label>
+          <input type="number" id="task-reward" step="0.01" min="0.01" placeholder="0.50" />
+          <label>رابط المهمة (اختياري)</label>
+          <input type="url" id="task-link" placeholder="https://..." />
+          <button class="btn btn-primary" onclick="createTask()">نشر المهمة</button>
+
+          <h3 style="margin-top: 22px; font-size: 16px;">مراجعة إثباتات المهام المعلقة</h3>
+          <div id="admin-submissions"></div>
+
+          <h3 style="margin-top: 22px; font-size: 16px;">مراجعة طلبات السحب المعلقة</h3>
+          <div id="admin-withdrawals"></div>
+        </div>
       </div>
-      <h3 style="margin-top: 10px; font-size: 16px;">إضافة مهمة جديدة</h3>
-      <label>عنوان المهمة</label>
-      <input type="text" id="task-title" placeholder="مثال: متابعة صفحة أو تسجيل في موقع" />
-      <label>شرح المهمة والمطلوب</label>
-      <textarea id="task-desc" rows="2" placeholder="اشرح خطوات التنفيذ والإثبات المطلوب"></textarea>
-      <label>المكافأة (USD)</label>
-      <input type="number" id="task-reward" step="0.01" min="0.01" placeholder="0.50" />
-      <label>رابط المهمة (اختياري)</label>
-      <input type="url" id="task-link" placeholder="https://..." />
-      <button class="btn btn-primary" onclick="createTask()">نشر المهمة</button>
-
-      <h3 style="margin-top: 22px; font-size: 16px;">مراجعة إثباتات المهام المعلقة</h3>
-      <div id="admin-submissions"></div>
-
-      <h3 style="margin-top: 22px; font-size: 16px;">مراجعة طلبات السحب المعلقة</h3>
-      <div id="admin-withdrawals"></div>
     </div>
   </div>
 
@@ -303,6 +329,7 @@
     document.getElementById("tab-signup-btn").classList.toggle("active", !isLogin);
     document.getElementById("login-submit-btn").classList.toggle("hidden", !isLogin);
     document.getElementById("signup-submit-btn").classList.toggle("hidden", isLogin);
+    document.getElementById("referral-input-wrap").classList.toggle("hidden", isLogin);
   }
 
   function statusBadge(st) {
@@ -315,7 +342,7 @@
     ["tasks", "withdraw", "referral", "history", "terms", "admin"].forEach(t => {
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
     });
-    document.querySelectorAll(".sec-btn").forEach(btn => {
+    document.querySelectorAll(".menu-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.tab === tab);
     });
     if (tab === "tasks") loadTasks();
@@ -326,8 +353,14 @@
   async function signUp() {
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
-    const { error } = await sb.auth.signUp({ email, password });
+    const refCode = document.getElementById("auth-referral").value.trim() || null;
+
+    const { data, error } = await sb.auth.signUp({ email, password });
     if (error) return toast(error.message);
+
+    if (data?.user && refCode) {
+      await sb.from("profiles").update({ referred_by: refCode }).eq("id", data.user.id);
+    }
     toast("تم إنشاء الحساب بنجاح");
   }
 
@@ -355,6 +388,7 @@
     document.getElementById("auth-box").classList.add("hidden");
     document.getElementById("app-box").classList.remove("hidden");
     document.getElementById("user-email-label").textContent = currentUser.email;
+    document.getElementById("user-id-label").textContent = currentUser.id.slice(0, 8);
 
     const { data: profile, error } = await sb
       .from("profiles")
@@ -366,6 +400,7 @@
     currentProfile = profile;
     document.getElementById("user-balance").textContent = Number(profile.balance || 0).toFixed(2);
     document.getElementById("ref-code-box").textContent = profile.referral_code || "---";
+    document.getElementById("referred-by-box").textContent = profile.referred_by || "لا يوجد";
     document.getElementById("admin-tab-btn").classList.toggle("hidden", !profile.is_admin);
     loadTasks();
   }
