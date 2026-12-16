@@ -36,7 +36,7 @@
       display: grid; place-items: center; flex-shrink: 0;
       box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
     }
-    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand h1 { font-size: 18px; font-weight: 800; }
     .brand p { font-size: 12px; color: var(--muted); }
 
     .topbar {
@@ -84,7 +84,7 @@
     .nav-item:hover { background: var(--soft); }
     .nav-item.active { background: var(--blue); color: #fff; }
 
-    .container { max-width: 780px; margin: 16px auto; padding: 0 14px; }
+    .container { max-width: 820px; margin: 16px auto; padding: 0 14px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 18px; margin-bottom: 14px;
@@ -122,9 +122,15 @@
       border: 1px solid var(--border); border-radius: 12px; padding: 14px;
       margin-top: 12px; background: var(--soft);
     }
+    .meta-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .tag {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 2px 9px; border-radius: 999px; font-size: 12px; color: var(--muted); font-weight: 600;
+    }
+
     .btn {
-      border: none; border-radius: 10px; padding: 10px 15px; font-weight: 700;
-      cursor: pointer; font-size: 14px; transition: 0.15s;
+      border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700;
+      cursor: pointer; font-size: 13.5px; transition: 0.15s;
     }
     .btn-primary { background: var(--blue); color: #fff; }
     .btn-primary:hover { background: var(--blue-dark); }
@@ -140,6 +146,9 @@
     input:focus, select:focus, textarea:focus {
       outline: 2px solid var(--blue-soft); border-color: var(--blue);
     }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
     .badge {
       display: inline-block; padding: 3px 10px; border-radius: 999px;
       font-size: 12px; font-weight: 700;
@@ -161,7 +170,6 @@
 </head>
 <body>
 
-  <!-- 1. واجهة الدخول وإنشاء الحساب -->
   <div id="auth-box" class="auth-wrap">
     <div class="card">
       <div class="brand" style="margin-bottom: 14px;">
@@ -197,14 +205,13 @@
       <button id="signup-submit-btn" class="btn btn-success hidden" style="width:100%;" onclick="signUp()">إنشاء الحساب</button>
 
       <div class="item-card" style="font-size: 12.5px; color: var(--muted);">
-        <strong style="color: var(--text); display: block; margin-bottom: 4px;">قوانين المنصة:</strong>
-        <p>• حساب واحد فقط لكل مستخدم، ويُمنع التلاعب أو تكرار المهام.</p>
-        <p>• بعد تنفيذ المهمة والضغط على «تم»، يُحتسب الرصيد بعد التأكيد التلقائي.</p>
+        <strong style="color: var(--text); display: block; margin-bottom: 4px;">قواعد حفظ الحقوق:</strong>
+        <p>• يُمنع تكرار نفس المهمة أو إنشاء حسابات متعددة لنفس الشخص.</p>
+        <p>• لا يُضاف الرصيد إلا بعد التحقق من إتمام المهمة وفق شروطها.</p>
       </div>
     </div>
   </div>
 
-  <!-- 2. المنصة بعد تسجيل الدخول -->
   <div id="app-box" class="hidden">
     <div class="topbar">
       <div class="brand">
@@ -251,11 +258,11 @@
           <strong style="color: var(--green);">$<span id="stat-balance">0.00</span></strong>
         </div>
         <div class="stat-box">
-          <span>مهام مؤكدة</span>
+          <span>مهام مقبولة</span>
           <strong id="stat-approved">0</strong>
         </div>
         <div class="stat-box">
-          <span>قيد التأكيد</span>
+          <span>قيد المراجعة</span>
           <strong style="color: var(--amber);" id="stat-pending">0</strong>
         </div>
       </div>
@@ -263,7 +270,7 @@
       <div id="tab-tasks" class="card">
         <div class="section-head">
           <h2>المهام المتاحة</h2>
-          <p class="muted">نفّذ المهمة ثم اضغط «تم»؛ يُضاف الرصيد بعد التأكيد التلقائي.</p>
+          <p class="muted">نفّذ المهمة المطلوبة بدقة؛ يُضاف الرصيد بعد مراجعة وتأكيد التنفيذ.</p>
         </div>
         <div id="tasks-list"></div>
       </div>
@@ -315,32 +322,63 @@
       <div id="tab-terms" class="card hidden">
         <div class="section-head">
           <h2>الشروط والقانون</h2>
-          <p class="muted">قواعد استخدام منصة تفاعل زون.</p>
+          <p class="muted">قواعد استخدام منصة تفاعل زون وحفظ حقوق الجميع.</p>
         </div>
         <div class="item-card">
-          <p>• يجب تنفيذ المهمة فعلياً قبل الضغط على «تم».</p>
-          <p>• يُمنع إنشاء حسابات متعددة لنفس الشخص.</p>
-          <p>• يُحتسب الرصيد بعد إتمام التأكيد التلقائي.</p>
+          <p>• يجب إتمام المهمة وفق تعليماتها قبل إرسال الطلب.</p>
+          <p>• يُمنع إنشاء حسابات متعددة أو تكرار المهام لنفس الحساب.</p>
+          <p>• لكل مهمة حدّ لعدد المنفذين أو مدة زمنية وتُغلق تلقائياً عند انتهائها.</p>
+          <p>• يُحتسب الرصيد للمستخدم ويُحفظ حق الموقع بعمولة معلنة في كل مهمة.</p>
         </div>
       </div>
 
       <div id="tab-admin" class="card hidden">
         <div class="section-head">
           <h2>لوحة الإدارة</h2>
-          <p class="muted">إضافة المهام ومراجعة الطلبات.</p>
+          <p class="muted">نشر وتعديل المهام، متابعة الحدود، ومراجعة الطلبات.</p>
         </div>
-        <h3 style="font-size: 15.5px;">نشر مهمة جديدة</h3>
+
+        <h3 id="task-form-title" style="font-size: 15.5px;">إضافة مهمة جديدة</h3>
+        <input type="hidden" id="edit-task-id" />
         <label>عنوان المهمة</label>
-        <input type="text" id="task-title" placeholder="مثال: زيارة موقع أو تجربة خدمة" />
-        <label>شرح المهمة</label>
-        <textarea id="task-desc" rows="2" placeholder="اكتب خطوات تنفيذ المهمة بوضوح"></textarea>
-        <label>المكافأة (USD)</label>
-        <input type="number" id="task-reward" step="0.01" min="0.01" placeholder="0.25" />
+        <input type="text" id="task-title" placeholder="مثال: اشتراك / زيارة / تجربة مهمة" />
+        <label>شرح المهمة وتعليمات التنفيذ</label>
+        <textarea id="task-desc" rows="2" placeholder="اكتب المطلوب وما يثبت التنفيذ بوضوح"></textarea>
+
+        <div class="grid-2">
+          <div>
+            <label>مكافأة المنفذ (USD)</label>
+            <input type="number" id="task-reward" step="0.01" min="0.01" placeholder="0.50" />
+          </div>
+          <div>
+            <label>عمولة الموقع (USD)</label>
+            <input type="number" id="task-fee" step="0.01" min="0" placeholder="0.20" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>الحد الأقصى للمنفذين (اختياري)</label>
+            <input type="number" id="task-max" min="1" placeholder="مثال: 50" />
+          </div>
+          <div>
+            <label>تاريخ/وقت الانتهاء (اختياري)</label>
+            <input type="datetime-local" id="task-expires" />
+          </div>
+        </div>
+
         <label>رابط المهمة (اختياري)</label>
         <input type="url" id="task-link" placeholder="https://..." />
-        <button class="btn btn-primary" onclick="createTask()">نشر المهمة</button>
 
-        <h3 style="margin-top: 22px; font-size: 15.5px;">سجل تنفيذ المهام</h3>
+        <div class="row">
+          <button id="save-task-btn" class="btn btn-primary" onclick="saveTask()">نشر المهمة</button>
+          <button id="cancel-edit-btn" class="btn btn-outline hidden" onclick="resetTaskForm()">إلغاء التعديل</button>
+        </div>
+
+        <h3 style="margin-top: 22px; font-size: 15.5px;">إدارة المهام الحالية</h3>
+        <div id="admin-tasks-list"></div>
+
+        <h3 style="margin-top: 22px; font-size: 15.5px;">مراجعة طلبات المهام المعلقة</h3>
         <div id="admin-submissions"></div>
 
         <h3 style="margin-top: 22px; font-size: 15.5px;">طلبات السحب المعلقة</h3>
@@ -358,7 +396,7 @@
 
   let currentUser = null;
   let currentProfile = null;
-  const AUTO_VERIFY_SECONDS = 5;
+  let mySubmissionMap = {};
 
   function toggleDrawer(open) {
     document.getElementById("side-drawer").classList.toggle("open", open);
@@ -371,6 +409,7 @@
     if (m.includes("user already registered")) return "هذا البريد الإلكتروني مسجل مسبقاً";
     if (m.includes("password should be at least")) return "كلمة المرور يجب أن تكون 6 أحرف على الأقل";
     if (m.includes("email not confirmed")) return "يرجى تأكيد البريد الإلكتروني أولاً";
+    if (m.includes("duplicate key") || m.includes("unique")) return "لقد قمت بإرسال طلب لهذه المهمة مسبقاً";
     return "حدث خطأ أثناء تنفيذ العملية، حاول مرة أخرى";
   }
 
@@ -378,7 +417,7 @@
     const el = document.getElementById("toast");
     el.textContent = msg;
     el.classList.remove("hidden");
-    setTimeout(() => el.classList.add("hidden"), 2800);
+    setTimeout(() => el.classList.add("hidden"), 3000);
   }
 
   function switchAuthMode(mode) {
@@ -391,9 +430,9 @@
   }
 
   function statusBadge(st) {
-    if (st === "approved") return `<span class="badge b-approved">مؤكد ومضاف</span>`;
+    if (st === "approved") return `<span class="badge b-approved">مقبول</span>`;
     if (st === "rejected") return `<span class="badge b-rejected">مرفوض</span>`;
-    return `<span class="badge b-pending">جارٍ التأكيد التلقائي</span>`;
+    return `<span class="badge b-pending">قيد المراجعة</span>`;
   }
 
   function selectTab(tab) {
@@ -431,7 +470,7 @@
 
     const { error } = await sb.auth.signInWithPassword({ email, password });
     if (error) return toast(translateError(error.message));
-    toast("مرحباً بك في تفاعل زون");
+    toast("تم تسجيل الدخول");
   }
 
   async function signOut() {
@@ -468,16 +507,18 @@
     document.getElementById("referred-by-box").textContent = profile.referred_by || "لا يوجد";
     document.getElementById("admin-tab-btn").classList.toggle("hidden", !profile.is_admin);
 
-    loadStats();
-    loadTasks();
+    await loadStats();
+    await loadTasks();
   }
 
   async function loadStats() {
     const { data: subs } = await sb
       .from("submissions")
-      .select("status")
+      .select("task_id, status")
       .eq("user_id", currentUser.id);
     if (!subs) return;
+    mySubmissionMap = {};
+    subs.forEach(s => { mySubmissionMap[s.task_id] = s.status; });
     document.getElementById("stat-approved").textContent = subs.filter(s => s.status === "approved").length;
     document.getElementById("stat-pending").textContent = subs.filter(s => s.status === "pending").length;
   }
@@ -488,6 +529,11 @@
     toast("تم نسخ كود الإحالة");
   }
 
+  function isTaskExpired(task) {
+    if (!task.expires_at) return false;
+    return new Date(task.expires_at).getTime() <= Date.now();
+  }
+
   async function loadTasks() {
     const { data: tasks, error } = await sb
       .from("tasks")
@@ -495,59 +541,75 @@
       .eq("is_active", true)
       .order("created_at", { ascending: false });
 
+    const { data: approvedSubs } = await sb
+      .from("submissions")
+      .select("task_id")
+      .eq("status", "approved");
+
+    const counts = {};
+    (approvedSubs || []).forEach(s => { counts[s.task_id] = (counts[s.task_id] || 0) + 1; });
+
     const box = document.getElementById("tasks-list");
     if (error) return box.innerHTML = `<p class="muted">${translateError(error.message)}</p>`;
-    if (!tasks.length) return box.innerHTML = `<p class="muted">لا توجد مهام متاحة حالياً.</p>`;
 
-    box.innerHTML = tasks.map(t => `
-      <div class="item-card">
-        <div class="row">
-          <strong>${t.title}</strong>
-          <span class="reward">+$${Number(t.reward).toFixed(2)}</span>
+    const available = (tasks || []).filter(t => {
+      if (isTaskExpired(t)) return false;
+      if (t.max_completions && (counts[t.id] || 0) >= t.max_completions) return false;
+      return true;
+    });
+
+    if (!available.length) return box.innerHTML = `<p class="muted">لا توجد مهام متاحة حالياً.</p>`;
+
+    box.innerHTML = available.map(t => {
+      const doneCount = counts[t.id] || 0;
+      const alreadyStatus = mySubmissionMap[t.id];
+      const limitTag = t.max_completions ? `<span class="tag">المنفذون: ${doneCount}/${t.max_completions}</span>` : "";
+      const expTag = t.expires_at ? `<span class="tag">ينتهي: ${new Date(t.expires_at).toLocaleString("ar-EG")}</span>` : "";
+
+      let actionHtml = "";
+      if (alreadyStatus === "approved") {
+        actionHtml = `<span class="badge b-approved">تم القبول واحتساب الرصيد</span>`;
+      } else if (alreadyStatus === "pending") {
+        actionHtml = `<span class="badge b-pending">طلبك قيد المراجعة</span>`;
+      } else {
+        actionHtml = `
+          <input type="text" id="proof-${t.id}" placeholder="أدخل ما يثبت التنفيذ (اسم الحساب / رابط / ملاحظة)..." />
+          <button class="btn btn-primary" onclick="submitProof('${t.id}')">إرسال للمراجعة</button>
+        `;
+      }
+
+      return `
+        <div class="item-card">
+          <div class="row">
+            <strong>${t.title}</strong>
+            <span class="reward">+$${Number(t.reward).toFixed(2)}</span>
+          </div>
+          <p class="muted" style="margin-top:6px;">${t.description || ""}</p>
+          <div class="meta-tags">
+            ${limitTag}
+            ${expTag}
+          </div>
+          ${t.link ? `<div style="margin-top:10px;"><a href="${t.link}" target="_blank" class="btn btn-outline" style="display:inline-block;text-decoration:none;font-size:13px;">فتح رابط المهمة ↗</a></div>` : ""}
+          <div style="margin-top: 10px;">${actionHtml}</div>
         </div>
-        <p class="muted" style="margin-top:6px;">${t.description || ""}</p>
-        <div class="row" style="margin-top: 12px;">
-          ${t.link ? `<a href="${t.link}" target="_blank" class="btn btn-outline" style="text-decoration:none;font-size:13px;">فتح المهمة ↗</a>` : `<span></span>`}
-          <button id="done-btn-${t.id}" class="btn btn-success" onclick="completeTask('${t.id}')">تم</button>
-        </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
 
-  async function completeTask(taskId) {
-    const btn = document.getElementById("done-btn-" + taskId);
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = "جارٍ التحقق...";
-    }
+  async function submitProof(taskId) {
+    const input = document.getElementById("proof-" + taskId);
+    const proof = input ? input.value.trim() : "";
+    if (!proof) return toast("يرجى إدخال ما يثبت تنفيذ المهمة قبل الإرسال");
 
-    const { data: sub, error } = await sb
-      .from("submissions")
-      .insert({
-        user_id: currentUser.id,
-        task_id: taskId,
-        proof: "تم التنفيذ عبر زر تم"
-      })
-      .select()
-      .single();
-
-    if (error) {
-      if (btn) { btn.disabled = false; btn.textContent = "تم"; }
-      return toast(translateError(error.message));
-    }
-
-    loadStats();
-    toast(`جارٍ التحقق التلقائي خلال ${AUTO_VERIFY_SECONDS} ثوانٍ...`);
-
-    setTimeout(async () => {
-      await sb.rpc("approve_submission", { sub_id: sub.id });
-      await refreshSession();
-      toast("تم التحقق التلقائي وإضافة المكافأة إلى رصيدك");
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "تم";
-      }
-    }, AUTO_VERIFY_SECONDS * 1000);
+    const { error } = await sb.from("submissions").insert({
+      user_id: currentUser.id,
+      task_id: taskId,
+      proof
+    });
+    if (error) return toast(translateError(error.message));
+    await loadStats();
+    await loadTasks();
+    toast("تم إرسال طلبك وهو الآن قيد المراجعة");
   }
 
   async function submitWithdrawal() {
@@ -566,7 +628,7 @@
     if (error) return toast(translateError(error.message));
     document.getElementById("wd-amount").value = "";
     document.getElementById("wd-wallet").value = "";
-    toast("تم إرسال طلب السحب بنجاح");
+    toast("تم إرسال طلب السحب للمراجعة");
   }
 
   async function loadHistory() {
@@ -583,9 +645,11 @@
               <strong>${s.tasks?.title || "مهمة"} (+$${Number(s.tasks?.reward || 0).toFixed(2)})</strong>
               ${statusBadge(s.status)}
             </div>
+            <p class="muted" style="margin-top:4px;">الإثبات: ${s.proof || "---"}</p>
+            ${s.reject_reason ? `<p style="color:var(--red);font-size:12.5px;margin-top:4px;">سبب الرفض: ${s.reject_reason}</p>` : ""}
           </div>
         `).join("")
-      : `<p class="muted">لا توجد مهام منفذة بعد.</p>`;
+      : `<p class="muted">لا توجد مهام مرسلة بعد.</p>`;
 
     const { data: wds } = await sb
       .from("withdrawals")
@@ -606,24 +670,104 @@
       : `<p class="muted">لا توجد طلبات سحب بعد.</p>`;
   }
 
-  async function createTask() {
-    const title = document.getElementById("task-title").value.trim();
-    const description = document.getElementById("task-desc").value.trim();
-    const reward = parseFloat(document.getElementById("task-reward").value);
-    const link = document.getElementById("task-link").value.trim() || null;
-    if (!title || !reward || reward <= 0) return toast("أدخل عنوان المهمة والمكافأة");
-
-    const { error } = await sb.from("tasks").insert({ title, description, reward, link });
-    if (error) return toast(translateError(error.message));
+  function resetTaskForm() {
+    document.getElementById("edit-task-id").value = "";
+    document.getElementById("task-form-title").textContent = "إضافة مهمة جديدة";
+    document.getElementById("save-task-btn").textContent = "نشر المهمة";
+    document.getElementById("cancel-edit-btn").classList.add("hidden");
     document.getElementById("task-title").value = "";
     document.getElementById("task-desc").value = "";
     document.getElementById("task-reward").value = "";
+    document.getElementById("task-fee").value = "";
+    document.getElementById("task-max").value = "";
+    document.getElementById("task-expires").value = "";
     document.getElementById("task-link").value = "";
-    toast("تم نشر المهمة بنجاح");
+  }
+
+  async function saveTask() {
+    const editId = document.getElementById("edit-task-id").value;
+    const title = document.getElementById("task-title").value.trim();
+    const description = document.getElementById("task-desc").value.trim();
+    const reward = parseFloat(document.getElementById("task-reward").value);
+    const platform_fee = parseFloat(document.getElementById("task-fee").value) || 0;
+    const maxVal = parseInt(document.getElementById("task-max").value, 10);
+    const max_completions = maxVal > 0 ? maxVal : null;
+    const expVal = document.getElementById("task-expires").value;
+    const expires_at = expVal ? new Date(expVal).toISOString() : null;
+    const link = document.getElementById("task-link").value.trim() || null;
+
+    if (!title || !reward || reward <= 0) return toast("أدخل عنوان المهمة ومكافأة المنفذ");
+
+    const payload = { title, description, reward, platform_fee, max_completions, expires_at, link };
+
+    if (editId) {
+      const { error } = await sb.from("tasks").update(payload).eq("id", editId);
+      if (error) return toast(translateError(error.message));
+      toast("تم تحديث المهمة بنجاح");
+    } else {
+      const { error } = await sb.from("tasks").insert(payload);
+      if (error) return toast(translateError(error.message));
+      toast("تم نشر المهمة بنجاح");
+    }
+
+    resetTaskForm();
+    loadAdminData();
+    loadTasks();
+  }
+
+  async function editTask(id) {
+    const { data: t } = await sb.from("tasks").select("*").eq("id", id).single();
+    if (!t) return;
+    document.getElementById("edit-task-id").value = t.id;
+    document.getElementById("task-form-title").textContent = "تعديل المهمة";
+    document.getElementById("save-task-btn").textContent = "حفظ التعديلات";
+    document.getElementById("cancel-edit-btn").classList.remove("hidden");
+    document.getElementById("task-title").value = t.title || "";
+    document.getElementById("task-desc").value = t.description || "";
+    document.getElementById("task-reward").value = t.reward || "";
+    document.getElementById("task-fee").value = t.platform_fee || 0;
+    document.getElementById("task-max").value = t.max_completions || "";
+    document.getElementById("task-link").value = t.link || "";
+    if (t.expires_at) {
+      const d = new Date(t.expires_at);
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      document.getElementById("task-expires").value = d.toISOString().slice(0, 16);
+    } else {
+      document.getElementById("task-expires").value = "";
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function toggleTaskActive(id, currentActive) {
+    const { error } = await sb.from("tasks").update({ is_active: !currentActive }).eq("id", id);
+    if (error) return toast(translateError(error.message));
+    toast(!currentActive ? "تم تفعيل المهمة" : "تم إيقاف المهمة");
+    loadAdminData();
     loadTasks();
   }
 
   async function loadAdminData() {
+    const { data: tasks } = await sb.from("tasks").select("*").order("created_at", { ascending: false });
+    document.getElementById("admin-tasks-list").innerHTML = (tasks && tasks.length)
+      ? tasks.map(t => `
+          <div class="item-card">
+            <div class="row">
+              <strong>${t.title}</strong>
+              <span class="reward">مكافأة: $${Number(t.reward).toFixed(2)} | عمولة: $${Number(t.platform_fee || 0).toFixed(2)}</span>
+            </div>
+            <div class="meta-tags">
+              <span class="tag">${t.is_active ? "نشطة" : "متوقفة"}</span>
+              ${t.max_completions ? `<span class="tag">الحد: ${t.max_completions}</span>` : `<span class="tag">بدون حد عدد</span>`}
+              ${t.expires_at ? `<span class="tag">انتهاء: ${new Date(t.expires_at).toLocaleString("ar-EG")}</span>` : `<span class="tag">بدون وقت انتهاء</span>`}
+            </div>
+            <div class="row" style="margin-top:10px;">
+              <button class="btn btn-outline" onclick="editTask('${t.id}')">تعديل</button>
+              <button class="btn ${t.is_active ? "btn-danger" : "btn-success"}" onclick="toggleTaskActive('${t.id}', ${t.is_active})">${t.is_active ? "إيقاف المهمة" : "تفعيل المهمة"}</button>
+            </div>
+          </div>
+        `).join("")
+      : `<p class="muted">لا توجد مهام مضافة.</p>`;
+
     const { data: subs } = await sb
       .from("submissions")
       .select("*, tasks(title, reward), profiles(email)")
@@ -637,13 +781,15 @@
               <strong>${s.tasks?.title} (+$${Number(s.tasks?.reward || 0).toFixed(2)})</strong>
               <span class="muted">${s.profiles?.email || ""}</span>
             </div>
-            <div class="row" style="margin-top:8px;">
-              <button class="btn btn-success" onclick="approveSub('${s.id}')">تأكيد وإضافة الرصيد</button>
-              <button class="btn btn-danger" onclick="rejectSub('${s.id}')">رفض</button>
+            <p class="muted" style="margin:6px 0;">الإثبات: ${s.proof || "---"}</p>
+            <input type="text" id="reason-${s.id}" placeholder="سبب الرفض (اختياري عند الرفض)..." style="margin-bottom:8px;" />
+            <div class="row">
+              <button class="btn btn-success" onclick="approveSub('${s.id}')">قبول وإضافة الرصيد</button>
+              <button class="btn btn-danger" onclick="rejectSub('${s.id}')">رفض الطلب</button>
             </div>
           </div>
         `).join("")
-      : `<p class="muted">لا توجد مهام معلقة.</p>`;
+      : `<p class="muted">لا توجد طلبات مهام معلقة.</p>`;
 
     const { data: wds } = await sb
       .from("withdrawals")
@@ -671,13 +817,15 @@
   async function approveSub(subId) {
     const { error } = await sb.rpc("approve_submission", { sub_id: subId });
     if (error) return toast(translateError(error.message));
-    toast("تم التأكيد وإضافة المكافأة");
+    toast("تم قبول الطلب وإضافة المكافأة");
     loadAdminData();
     refreshSession();
   }
 
   async function rejectSub(subId) {
-    const { error } = await sb.from("submissions").update({ status: "rejected" }).eq("id", subId);
+    const reasonEl = document.getElementById("reason-" + subId);
+    const reject_reason = reasonEl ? reasonEl.value.trim() || "لم يستوفِ شروط المهمة" : "لم يستوفِ شروط المهمة";
+    const { error } = await sb.from("submissions").update({ status: "rejected", reject_reason }).eq("id", subId);
     if (error) return toast(translateError(error.message));
     toast("تم رفض الطلب");
     loadAdminData();
