@@ -410,6 +410,8 @@
     if (m.includes("password should be at least")) return "كلمة المرور يجب أن تكون 6 أحرف على الأقل";
     if (m.includes("email not confirmed")) return "يرجى تأكيد البريد الإلكتروني أولاً";
     if (m.includes("duplicate key") || m.includes("unique")) return "لقد قمت بإرسال طلب لهذه المهمة مسبقاً";
+    if (m.includes("insufficient balance")) return "رصيد المستخدم غير كافٍ لإتمام السحب";
+    if (m.includes("row-level security")) return "المهمة مغلقة أو مكتملة العدد أو انتهى وقتها";
     return "حدث خطأ أثناء تنفيذ العملية، حاول مرة أخرى";
   }
 
@@ -806,7 +808,7 @@
             </div>
             <p class="muted" style="margin:6px 0;">المحفظة: ${w.wallet_address}</p>
             <div class="row">
-              <button class="btn btn-success" onclick="approveWd('${w.id}', '${w.user_id}', ${w.amount}, ${Number(w.profiles?.balance || 0)})">تأكيد السحب وخصم الرصيد</button>
+              <button class="btn btn-success" onclick="approveWd('${w.id}')">تأكيد السحب وخصم الرصيد</button>
               <button class="btn btn-danger" onclick="rejectWd('${w.id}')">رفض</button>
             </div>
           </div>
@@ -831,12 +833,9 @@
     loadAdminData();
   }
 
-  async function approveWd(wdId, userId, amount, currentBal) {
-    if (currentBal < amount) return toast("رصيد المستخدم الحالي أقل من مبلغ السحب");
-    const { error: balErr } = await sb.from("profiles").update({ balance: currentBal - amount }).eq("id", userId);
-    if (balErr) return toast(translateError(balErr.message));
-    const { error: wdErr } = await sb.from("withdrawals").update({ status: "approved" }).eq("id", wdId);
-    if (wdErr) return toast(translateError(wdErr.message));
+  async function approveWd(wdId) {
+    const { error } = await sb.rpc("approve_withdrawal", { wd_id: wdId });
+    if (error) return toast(translateError(error.message));
     toast("تم اعتماد السحب وخصم الرصيد");
     loadAdminData();
     refreshSession();
