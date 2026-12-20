@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CashZone — ملخص الحساب وسجل العروض</title>
+  <title>CashZone — الحساب والسحب</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -37,7 +37,7 @@
 
     .card {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 24px;
@@ -117,14 +117,8 @@
     }
     input:focus { border-color: var(--emerald); }
 
-    .pass-wrap {
-      position: relative;
-      margin-bottom: 14px;
-    }
-    .pass-wrap input {
-      margin-bottom: 0;
-      padding-left: 46px;
-    }
+    .pass-wrap { position: relative; margin-bottom: 14px; }
+    .pass-wrap input { margin-bottom: 0; padding-left: 46px; }
     .eye-btn {
       position: absolute;
       left: 10px;
@@ -184,7 +178,6 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-
     .stat-box {
       background: var(--field);
       border: 1px solid var(--border);
@@ -222,6 +215,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px;
+      margin-bottom: 14px;
     }
     .section-head {
       display: flex;
@@ -250,7 +244,7 @@
     }
     td {
       padding: 10px 6px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       border-bottom: 1px solid rgba(35, 53, 82, 0.55);
     }
     .badge {
@@ -346,6 +340,36 @@
 
       <div class="section-card">
         <div class="section-head">
+          <div class="section-title">طلب سحب جديد (USDT TRC20)</div>
+        </div>
+        <label for="walletInput">عنوان المحفظة</label>
+        <input id="walletInput" type="text" placeholder="T..." />
+        <label for="amountInput">المبلغ المطلوب</label>
+        <input id="amountInput" type="number" step="0.01" min="1" placeholder="10.00" />
+        <button class="btn btn-primary" id="withdrawBtn" type="button">إرسال طلب السحب</button>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">سجل السحوبات</div>
+          <div class="count-pill" id="withdrawalsCount">0</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المحفظة</th>
+                <th>المبلغ</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="withdrawalsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
           <div class="section-title">سجل العروض</div>
           <div class="count-pill" id="offersCount">0</div>
         </div>
@@ -373,7 +397,11 @@
     const SUPABASE_KEY = "sb_publishable_KIghVEUfMbCAXjY3M090QQ_ipMi2KEt";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    let currentUser = null;
+    let currentBalance = 0;
+    let isBanned = false;
     let isSignup = false;
+
     const msg = document.getElementById("msg");
     const modeLogin = document.getElementById("modeLogin");
     const modeSignup = document.getElementById("modeSignup");
@@ -411,8 +439,8 @@
       const m = (err?.message || "").toLowerCase();
       if (m.includes("invalid login")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
       if (m.includes("already registered")) return "هذا البريد الإلكتروني مسجل مسبقاً.";
-      if (m.includes("user_payout") || m.includes("column")) return "يوجد نقص في أعمدة جدول العروض، يرجى تحديث قاعدة البيانات.";
-      if (m.includes("infinite recursion")) return "تعارض في صلاحيات قاعدة البيانات، يرجى مراجعة سياسات الأمان.";
+      if (m.includes("row-level security") || m.includes("policy")) return "الرصيد غير كافٍ أو لا توجد صلاحية لإتمام السحب.";
+      if (m.includes("column")) return "يوجد نقص في أعمدة قاعدة البيانات.";
       return "تعذر إتمام العملية حالياً، حاول مرة أخرى.";
     }
 
@@ -423,15 +451,21 @@
 
     function statusBadge(s) {
       const v = (s || "").toLowerCase();
-      if (v === "approved" || v === "completed") return `<span class="badge badge-ok">مكتمل</span>`;
+      if (v === "approved" || v === "completed" || v === "paid") return `<span class="badge badge-ok">مكتمل</span>`;
       if (v === "rejected") return `<span class="badge badge-err">مرفوض</span>`;
       return `<span class="badge badge-wait">قيد المراجعة</span>`;
     }
 
+    function shortWallet(w) {
+      if (!w) return "—";
+      return w.length > 12 ? `${w.slice(0, 6)}...${w.slice(-5)}` : w;
+    }
+
     async function loadDashboard(user) {
+      currentUser = user;
       authArea.style.display = "none";
       dashboard.classList.add("active");
-      pageSub.textContent = "ملخص الحساب وسجل العروض";
+      pageSub.textContent = "الحساب، العروض، والسحب";
       document.getElementById("userEmail").textContent = user.email;
 
       const { data: profile, error: pErr } = await sb
@@ -441,11 +475,33 @@
         .maybeSingle();
 
       if (pErr) return showMsg(translateError(pErr), true);
-      if (profile?.is_banned) return showMsg("هذا الحساب محظور مؤقتاً.", true);
 
-      document.getElementById("balanceVal").textContent = Number(profile?.balance || 0).toFixed(4);
+      currentBalance = Number(profile?.balance || 0);
+      isBanned = Boolean(profile?.is_banned);
+
+      document.getElementById("balanceVal").textContent = currentBalance.toFixed(4);
       document.getElementById("earnedVal").textContent = Number(profile?.total_earned || 0).toFixed(4);
       document.getElementById("refCodeVal").textContent = profile?.referral_code || "—";
+
+      const { data: withdrawals, error: wErr } = await sb
+        .from("withdrawals")
+        .select("wallet_address, amount, status")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (wErr) return showMsg(translateError(wErr), true);
+
+      const wList = withdrawals || [];
+      document.getElementById("withdrawalsCount").textContent = wList.length;
+      document.getElementById("withdrawalsBody").innerHTML = wList.length
+        ? wList.map((w) => `
+          <tr>
+            <td style="direction:ltr; text-align:right;">${shortWallet(w.wallet_address)}</td>
+            <td style="color:#34d399; font-weight:800; direction:ltr; text-align:right;">${Number(w.amount).toFixed(2)}</td>
+            <td>${statusBadge(w.status)}</td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="3" class="empty">لا توجد طلبات سحب بعد.</td></tr>`;
 
       const { data: offers, error: oErr } = await sb
         .from("offer_logs")
@@ -455,10 +511,10 @@
 
       if (oErr) return showMsg(translateError(oErr), true);
 
-      const list = offers || [];
-      document.getElementById("offersCount").textContent = list.length;
-      document.getElementById("offersBody").innerHTML = list.length
-        ? list.map((o) => `
+      const oList = offers || [];
+      document.getElementById("offersCount").textContent = oList.length;
+      document.getElementById("offersBody").innerHTML = oList.length
+        ? oList.map((o) => `
           <tr>
             <td>${o.offer_name}</td>
             <td>${o.provider}</td>
@@ -468,6 +524,39 @@
         `).join("")
         : `<tr><td colspan="4" class="empty">لا توجد عروض مسجلة بعد.</td></tr>`;
     }
+
+    document.getElementById("withdrawBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      if (isBanned) return showMsg("هذا الحساب محظور مؤقتاً.", true);
+
+      const wallet = document.getElementById("walletInput").value.trim();
+      const amount = Number(document.getElementById("amountInput").value);
+
+      if (!wallet.startsWith("T") || wallet.length < 25) {
+        return showMsg("أدخل عنوان محفظة USDT TRC20 صحيح يبدأ بحرف T.", true);
+      }
+      if (!amount || amount <= 0) {
+        return showMsg("أدخل مبلغاً صحيحاً للسحب.", true);
+      }
+      if (amount > currentBalance) {
+        return showMsg("الرصيد المتاح غير كافٍ لإتمام هذا السحب.", true);
+      }
+
+      const { error } = await sb.from("withdrawals").insert({
+        user_id: currentUser.id,
+        wallet_address: wallet,
+        method: "USDT TRC20",
+        amount,
+        status: "pending"
+      });
+
+      if (error) return showMsg(translateError(error), true);
+
+      document.getElementById("walletInput").value = "";
+      document.getElementById("amountInput").value = "";
+      showMsg("تم إرسال طلب السحب بنجاح وهو قيد المراجعة.");
+      await loadDashboard(currentUser);
+    });
 
     submitBtn.addEventListener("click", async () => {
       const email = document.getElementById("email").value.trim();
@@ -498,6 +587,7 @@
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       await sb.auth.signOut();
+      currentUser = null;
       dashboard.classList.remove("active");
       authArea.style.display = "block";
       pageSub.textContent = "بوابة الحساب الآمنة";
