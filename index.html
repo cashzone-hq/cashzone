@@ -9,25 +9,30 @@
     :root { --bg:#070d1a; --card:#0f192e; --card2:#13213d; --accent:#2563eb; --accent2:#38bdf8; --text:#f1f5f9; --muted:#94a3b8; --border:#1e335c; }
     * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
     body { margin:0; background:radial-gradient(circle at top,#102347 0%,var(--bg) 55%); color:var(--text); display:flex; min-height:100vh; }
-    aside { width:240px; background:rgba(9,17,34,.95); border-left:1px solid var(--border); padding:20px; display:flex; flex-direction:column; gap:10px; flex-shrink:0; }
+    aside { width:235px; background:rgba(9,17,34,.95); border-left:1px solid var(--border); padding:20px; display:flex; flex-direction:column; gap:10px; flex-shrink:0; }
     .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.2rem; margin-bottom:14px; }
     .nav { display:flex; flex-direction:column; gap:8px; }
     .nav-btn { background:none; border:1px solid transparent; color:var(--muted); text-align:right; padding:10px 12px; border-radius:10px; cursor:pointer; font-size:.92rem; }
     .nav-btn.active, .nav-btn:hover { background:rgba(37,99,235,.22); color:#fff; border-color:rgba(56,189,248,.4); }
     main { flex:1; padding:22px; max-width:980px; margin:0 auto; width:100%; min-width:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:18px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:16px; }
+    .pills { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .pill { background:var(--card2); border:1px solid var(--border); padding:6px 11px; border-radius:9px; font-size:.84rem; color:var(--accent2); font-weight:700; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:16px; }
+    .offers-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:12px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
     .val { font-size:1.65rem; font-weight:800; color:var(--accent2); margin-top:6px; }
-    input { width:100%; padding:12px 14px; border-radius:11px; border:1px solid var(--border); background:var(--card2); color:#fff; margin-top:9px; outline:none; }
+    .badge { display:inline-block; font-size:.76rem; padding:4px 9px; border-radius:999px; background:rgba(56,189,248,.14); color:var(--accent2); font-weight:700; }
+    .reward { font-size:1.25rem; font-weight:800; color:#38bdf8; margin:10px 0; }
+    input, select { width:100%; padding:12px 14px; border-radius:11px; border:1px solid var(--border); background:var(--card2); color:#fff; margin-top:9px; outline:none; }
+    select { width:auto; margin-top:0; padding:8px 12px; }
     input:focus { border-color:var(--accent2); }
-    input:-webkit-autofill, input:-webkit-autofill:focus { -webkit-text-fill-color:#fff; -webkit-box-shadow:0 0 0 1000px var(--card2) inset; }
-    button.primary { width:100%; padding:12px; border-radius:11px; border:0; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-weight:800; cursor:pointer; margin-top:12px; }
+    button.primary { width:100%; padding:11px; border-radius:11px; border:0; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-weight:800; cursor:pointer; margin-top:10px; }
     .row-btns { display:flex; gap:8px; margin-top:10px; }
     .row-btns button, button.copy-btn { padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card2); color:#fff; cursor:pointer; font-weight:700; }
     .row-btns button { flex:1; }
     .copy-row { display:flex; gap:8px; align-items:center; margin-top:10px; }
     .copy-row input { margin-top:0; flex:1; direction:ltr; text-align:left; font-size:.85rem; }
-    .tag { display:inline-block; background:var(--card2); border:1px solid var(--border); padding:6px 12px; border-radius:9px; font-weight:700; color:var(--accent2); direction:ltr; }
     table { width:100%; border-collapse:collapse; font-size:.9rem; }
     th, td { padding:10px; border-bottom:1px solid var(--border); text-align:right; }
     .hidden { display:none; }
@@ -74,15 +79,19 @@
     </div>
 
     <div id="appBox" class="hidden">
+      <div class="topbar">
+        <div class="pills">
+          <span class="pill" id="topUser">@user</span>
+          <span class="pill" id="topRef">دعوة: REF-0000</span>
+        </div>
+        <button class="copy-btn" onclick="signOut()">خروج</button>
+      </div>
+
       <section id="tab-dash">
         <div class="grid">
           <div class="card"><div>الرصيد المتاح</div><div class="val" id="balance">$0.00</div></div>
           <div class="card"><div>مكافآت الدعوات</div><div class="val" id="refEarned">$0.00</div></div>
           <div class="card"><div>المهام المكتملة</div><div class="val" id="offersCount">0</div></div>
-        </div>
-        <div class="card" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div>الحساب: <span class="tag" id="myHandle">-</span></div>
-          <div>رمز الإحالة: <span class="tag" id="myShortCode">-</span></div>
         </div>
         <div class="card">
           <h4 style="margin-top:0;">سجل المهام</h4>
@@ -92,15 +101,23 @@
 
       <section id="tab-offers" class="hidden">
         <div class="card">
-          <h3>المهام المتاحة</h3>
-          <p style="color:var(--muted);">تُضاف المكافآت تلقائياً إلى رصيدك بعد إتمام المهمة.</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <h3 style="margin:0;">المهام المتاحة</h3>
+            <select id="offerType" onchange="renderOffers()">
+              <option value="all">الكل</option>
+              <option value="app">تطبيقات</option>
+              <option value="survey">استطلاعات</option>
+              <option value="game">ألعاب</option>
+            </select>
+          </div>
+          <div class="offers-grid" id="offersList"></div>
         </div>
       </section>
 
       <section id="tab-refs" class="hidden">
         <div class="card">
           <h3>دعوة الأصدقاء</h3>
-          <p style="color:var(--muted);">رمزك المختصر: <span class="tag" id="refCodeBox">-</span></p>
+          <p style="color:var(--muted);">رمز الدعوة الخاص بك: <span class="pill" id="refCodeBox">-</span></p>
           <div class="copy-row">
             <input id="myRefLink" readonly />
             <button class="copy-btn" onclick="copyText('myRefLink','refCopyMsg')">نسخ</button>
@@ -126,11 +143,18 @@
     const SUPABASE_ANON_KEY = "sb_publishable_KIghVEUfMbCAXjY3M090QQ_ipMi2KEt";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const OFFERS = [
+      { id: "o1", title: "تجربة تطبيق مالي", type: "app", provider: "CPALead", reward: "$0.65", url: "https://example.com" },
+      { id: "o2", title: "استطلاع رأي سريع", type: "survey", provider: "BitLabs", reward: "$0.39", url: "https://example.com" },
+      { id: "o3", title: "الوصول للمستوى 10", type: "game", provider: "AyeT", reward: "$1.30", url: "https://example.com" }
+    ];
+
+    let currentUser = null;
     const urlRef = new URLSearchParams(location.search).get("ref");
     if (urlRef) document.getElementById("refCode").value = urlRef;
 
     const arErr = (msg = "") => msg.includes("already registered") ? "هذا البريد مسجل مسبقاً، اضغط دخول." : msg.includes("Invalid login") ? "البريد أو كلمة المرور غير صحيحة." : msg;
-    const shortId = (uid = "") => "CZ" + uid.replace(/-/g, "").slice(0, 6).toUpperCase();
+    const makeRefCode = (uid = "") => "REF-" + uid.replace(/-/g, "").slice(-5).toUpperCase();
 
     function showTab(name, btn) {
       document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
@@ -140,9 +164,27 @@
     }
 
     function copyText(id, msgId) {
-      const el = document.getElementById(id);
-      navigator.clipboard?.writeText(el.value);
+      navigator.clipboard?.writeText(document.getElementById(id).value);
       document.getElementById(msgId).textContent = "تم النسخ";
+    }
+
+    function renderOffers() {
+      const filter = document.getElementById("offerType").value;
+      const list = OFFERS.filter(o => filter === "all" || o.type === filter);
+      document.getElementById("offersList").innerHTML = list.map(o => `
+        <div class="card">
+          <span class="badge">${o.provider}</span>
+          <h4 style="margin:10px 0 4px;">${o.title}</h4>
+          <div class="reward">${o.reward}</div>
+          <button class="primary" onclick="startOffer('${o.id}')">بدء المهمة</button>
+        </div>
+      `).join("");
+    }
+
+    async function startOffer(id) {
+      const offer = OFFERS.find(o => o.id === id);
+      if (!offer || !currentUser) return;
+      window.open(`${offer.url}?uid=${encodeURIComponent(currentUser.id)}&offer=${encodeURIComponent(offer.id)}`, "_blank");
     }
 
     async function signIn() {
@@ -163,18 +205,25 @@
       if (data?.session?.user) loadApp(data.session.user);
     }
 
+    async function signOut() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
     async function loadApp(user) {
+      currentUser = user;
       document.getElementById("authBox").classList.add("hidden");
       document.getElementById("appBox").classList.remove("hidden");
+      renderOffers();
 
       const { data: profile } = await sb.from("profiles").select("*").eq("id", user.id).single();
-      const handle = profile?.username || user.user_metadata?.username || shortId(user.id);
-      const code = profile?.referral_code || shortId(user.id);
+      const username = profile?.username || user.user_metadata?.username || user.email.split("@")[0];
+      const refCode = profile?.referral_code || makeRefCode(user.id);
 
-      document.getElementById("myHandle").textContent = "@" + handle;
-      document.getElementById("myShortCode").textContent = code;
-      document.getElementById("refCodeBox").textContent = code;
-      document.getElementById("myRefLink").value = `${location.origin}${location.pathname}?ref=${encodeURIComponent(code)}`;
+      document.getElementById("topUser").textContent = "@" + username;
+      document.getElementById("topRef").textContent = "دعوة: " + refCode;
+      document.getElementById("refCodeBox").textContent = refCode;
+      document.getElementById("myRefLink").value = `${location.origin}${location.pathname}?ref=${encodeURIComponent(refCode)}`;
 
       if (profile) {
         document.getElementById("balance").textContent = `$${Number(profile.balance || 0).toFixed(2)}`;
