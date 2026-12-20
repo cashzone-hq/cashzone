@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CashZone — الحساب والسحب والإحالات</title>
+  <title>CashZone — المنصة المالية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070c14;
-      --card: #0f1826;
-      --field: #152134;
-      --border: #233552;
+      --bg: #050a12;
+      --card: #0c1524;
+      --field: #122036;
+      --border: #1e3554;
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #93a8c4;
       --emerald: #10b981;
+      --teal: #14b8a6;
       --danger: #fb7185;
       --warning: #f59e0b;
     }
@@ -27,29 +28,66 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: 20px 20px 92px;
+      padding: 20px 16px 96px;
       color: var(--text);
       background:
-        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(45, 212, 191, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 0%, rgba(20, 184, 166, 0.2), transparent 42%),
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.16), transparent 45%),
         var(--bg);
     }
 
     .card {
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 28px 22px;
-      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.55);
+      border-radius: 26px;
+      padding: 22px 18px 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
     }
 
-    .logo-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 20px; }
-    .logo-svg { width: 72px; height: 72px; filter: drop-shadow(0 14px 28px rgba(16, 185, 129, 0.32)); }
-    .brand-title { font-size: 1.6rem; font-weight: 900; line-height: 1.1; }
-    .brand-title b { background: linear-gradient(135deg, #34d399, #2dd4bf); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .subtitle { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(30, 53, 84, 0.75);
+    }
+
+    .brand-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-svg {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 8px 18px rgba(20, 184, 166, 0.35));
+    }
+
+    .brand-title { font-size: 1.35rem; font-weight: 900; line-height: 1.05; }
+    .brand-title b {
+      background: linear-gradient(135deg, #2dd4bf, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+
+    .user-badge-left {
+      background: var(--field);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 14px;
+      padding: 7px 11px;
+      text-align: left;
+      direction: ltr;
+      max-width: 195px;
+    }
+    .user-badge-id { font-size: 0.78rem; font-weight: 900; color: #5eead4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-badge-sub { font-size: 0.68rem; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .tabs {
       display: grid;
@@ -62,94 +100,187 @@
       margin-bottom: 16px;
     }
     .tab-btn { border: none; background: transparent; color: var(--muted); padding: 10px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
-    .tab-btn.active { background: linear-gradient(135deg, #34d399, #059669); color: #032116; }
+    .tab-btn.active { background: linear-gradient(135deg, #2dd4bf, #059669); color: #032116; }
 
-    .nav-pills {
+    .nav-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 6px;
       background: var(--field);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 4px;
-      margin-bottom: 14px;
+      border-radius: 16px;
+      padding: 5px;
+      margin-bottom: 16px;
     }
-    .nav-pill { border: none; background: transparent; color: var(--muted); padding: 8px 6px; border-radius: 10px; font-weight: 800; font-size: 0.84rem; cursor: pointer; }
-    .nav-pill.active { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .nav-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 0.76rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-pill.active {
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.25), rgba(16, 185, 129, 0.22));
+      color: #99f6e4;
+      border: 1px solid rgba(45, 212, 191, 0.45);
+    }
 
     .msg { display: none; padding: 11px 14px; border-radius: 12px; font-size: 0.88rem; font-weight: 700; margin-bottom: 14px; }
-    .msg.ok { display: block; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7; }
-    .msg.err { display: block; background: rgba(251, 113, 133, 0.14); border: 1px solid rgba(251, 113, 133, 0.35); color: #fecdd3; }
+    .msg.ok { display: block; background: rgba(20, 184, 166, 0.16); border: 1px solid rgba(45, 212, 191, 0.4); color: #99f6e4; }
+    .msg.err { display: block; background: rgba(251, 113, 133, 0.16); border: 1px solid rgba(251, 113, 133, 0.4); color: #fecdd3; }
 
-    label { display: block; font-size: 0.86rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
-    input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--field); color: var(--text); font-size: 0.95rem; margin-bottom: 14px; outline: none; }
-    input:focus { border-color: var(--emerald); }
+    label { display: block; font-size: 0.85rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--field);
+      color: var(--text);
+      font-size: 0.94rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input:focus { border-color: var(--teal); }
 
     .pass-wrap { position: relative; margin-bottom: 14px; }
     .pass-wrap input { margin-bottom: 0; padding-left: 46px; }
-    .eye-btn { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: none; border-radius: 8px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
-    .eye-btn:hover, .eye-btn.active { color: #34d399; }
+    .eye-btn {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      width: 32px; height: 32px; border: none; border-radius: 8px;
+      background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer;
+    }
+    .eye-btn:hover, .eye-btn.active { color: #2dd4bf; }
 
     .btn { width: 100%; padding: 12px; border-radius: 12px; border: none; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
-    .btn-primary { background: linear-gradient(135deg, #34d399, #059669); color: #032116; box-shadow: 0 10px 22px rgba(16, 185, 129, 0.25); }
+    .btn-primary { background: linear-gradient(135deg, #2dd4bf, #059669); color: #032116; box-shadow: 0 10px 24px rgba(20, 184, 166, 0.25); }
     .btn-exit { background: var(--field); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.35); margin-top: 14px; }
 
-    .dashboard { display: none; }
-    .dashboard.active { display: block; }
-    .pane { display: none; }
-    .pane.active { display: block; }
+    .dashboard, .pane { display: none; }
+    .dashboard.active, .pane.active { display: block; }
 
-    .user-chip { background: var(--field); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 0.88rem; direction: ltr; text-align: center; margin-bottom: 14px; }
     .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .stat-box { background: var(--field); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .stat-box {
+      background: var(--field);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
     .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 1.35rem; font-weight: 900; color: #34d399; margin-top: 4px; direction: ltr; text-align: right; }
+    .stat-val { font-size: 1.3rem; font-weight: 900; color: #2dd4bf; margin-top: 4px; direction: ltr; text-align: right; }
 
-    .ref-card { background: var(--field); border: 1px dashed var(--border); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .ref-code { font-weight: 800; color: #6ee7b7; direction: ltr; font-size: 0.95rem; }
-    .btn-copy { padding: 7px 14px; border-radius: 10px; border: 1px solid rgba(52, 211, 153, 0.35); background: rgba(16, 185, 129, 0.16); color: #6ee7b7; font-weight: 800; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
-    .ref-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .feature-box {
+      background: var(--field);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .feature-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .feature-title { font-size: 0.96rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .emoji-chip {
+      width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+      background: rgba(20, 184, 166, 0.16); border: 1px solid rgba(45, 212, 191, 0.32); font-size: 1.05rem;
+    }
 
-    .section-card { background: var(--field); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
-    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .section-title { font-size: 0.95rem; font-weight: 800; }
-    .count-pill { font-size: 0.78rem; font-weight: 800; color: #6ee7b7; background: rgba(16, 185, 129, 0.14); padding: 2px 9px; border-radius: 999px; }
+    .ref-row {
+      background: rgba(5, 10, 18, 0.55);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .ref-code { font-weight: 800; color: #5eead4; direction: ltr; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .btn-copy {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      background: rgba(20, 184, 166, 0.18);
+      color: #99f6e4;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+    .btn-copy.copied {
+      background: #10b981;
+      color: #032116;
+      border-color: #6ee7b7;
+      transform: scale(0.98);
+    }
+
+    .inline-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+    .inline-row input { margin-bottom: 0; }
+    .btn-mini {
+      padding: 12px 16px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #2dd4bf, #059669);
+      color: #032116; font-weight: 800; font-size: 0.88rem; cursor: pointer; white-space: nowrap;
+    }
+
+    .count-pill { font-size: 0.78rem; font-weight: 800; color: #99f6e4; background: rgba(20, 184, 166, 0.16); padding: 2px 9px; border-radius: 999px; }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 320px; }
+    table { width: 100%; border-collapse: collapse; min-width: 310px; }
     th { text-align: right; font-size: 0.78rem; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); }
-    td { padding: 10px 6px; font-size: 0.85rem; border-bottom: 1px solid rgba(35, 53, 82, 0.55); }
+    td { padding: 10px 6px; font-size: 0.85rem; border-bottom: 1px solid rgba(30, 53, 84, 0.55); }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
-    .badge-ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
-    .badge-wait { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
-    .badge-err { background: rgba(251, 113, 133, 0.16); color: #fda4af; }
+    .badge-ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .badge-wait { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge-err { background: rgba(251, 113, 133, 0.18); color: #fda4af; }
     .empty { text-align: center; color: var(--muted); padding: 18px 8px; font-size: 0.86rem; }
+
+    .rules-list { list-style: none; display: grid; gap: 10px; }
+    .rules-item {
+      background: rgba(5, 10, 18, 0.5);
+      border: 1px solid rgba(30, 53, 84, 0.85);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.87rem;
+      line-height: 1.6;
+      color: #dbeafe;
+    }
+    .rules-item b { color: #5eead4; }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="logo-wrap">
-      <svg class="logo-svg" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار CashZone">
-        <defs>
-          <linearGradient id="czHex" x1="12" y1="8" x2="84" y2="88" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#34D399" />
-            <stop offset="55%" stop-color="#059669" />
-            <stop offset="100%" stop-color="#0F766E" />
-          </linearGradient>
-          <linearGradient id="czGlow" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
-            <stop offset="100%" stop-color="#CCFBF1" stop-opacity="0.85" />
-          </linearGradient>
-        </defs>
-        <path d="M48 6L84 27V69L48 90L12 69V27L48 6Z" fill="url(#czHex)" stroke="#A7F3D0" stroke-opacity="0.35" stroke-width="2" />
-        <path d="M48 15L75 31V65L48 81L21 65V31L48 15Z" stroke="#042217" stroke-opacity="0.22" stroke-width="2" />
-        <path d="M62 34.5C58.6 31.2 54 29.5 48.8 29.5C38.4 29.5 31 37 31 48C31 59 38.4 66.5 48.8 66.5C54.2 66.5 58.9 64.7 62.4 61.1" stroke="url(#czGlow)" stroke-width="7.5" stroke-linecap="round" />
-        <path d="M47 48L66 31M66 31H54M66 31V43" stroke="#ECFDF5" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
-        <circle cx="72" cy="70" r="10" fill="#0F1826" stroke="#2DD4BF" stroke-width="2.5" />
-        <path d="M68 70.2L70.8 73L76.2 67.4" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-      <div class="brand-title">Cash<b>Zone</b></div>
-      <div class="subtitle" id="pageSub">بوابة الحساب الآمنة</div>
+    <div class="top-header">
+      <div class="brand-right">
+        <svg class="logo-svg" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار CashZone">
+          <defs>
+            <linearGradient id="czHex" x1="12" y1="8" x2="84" y2="88" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2DD4BF" />
+              <stop offset="55%" stop-color="#059669" />
+              <stop offset="100%" stop-color="#0F766E" />
+            </linearGradient>
+          </defs>
+          <path d="M48 6L84 27V69L48 90L12 69V27L48 6Z" fill="url(#czHex)" stroke="#99F6E4" stroke-opacity="0.4" stroke-width="2" />
+          <path d="M62 34.5C58.6 31.2 54 29.5 48.8 29.5C38.4 29.5 31 37 31 48C31 59 38.4 66.5 48.8 66.5C54.2 66.5 58.9 64.7 62.4 61.1" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" />
+          <path d="M47 48L66 31M66 31H54M66 31V43" stroke="#ECFDF5" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <div class="brand-title">Cash<b>Zone</b></div>
+          <div class="brand-sub" id="pageSub">بوابة الحساب الآمنة</div>
+        </div>
+      </div>
+
+      <div class="user-badge-left" id="headerUserBadge" style="display:none;">
+        <div class="user-badge-id" id="headerIdText">ID-000000</div>
+        <div class="user-badge-sub" id="headerEmailText">user@email.com</div>
+      </div>
     </div>
 
     <div id="msg" class="msg"></div>
@@ -183,12 +314,12 @@
     </div>
 
     <div id="dashboard" class="dashboard">
-      <div class="user-chip" id="userEmail"></div>
-
-      <div class="nav-pills">
-        <button class="nav-pill active" data-pane="paneOverview" type="button">الرئيسية</button>
-        <button class="nav-pill" data-pane="paneWithdraw" type="button">السحب</button>
-        <button class="nav-pill" data-pane="paneOffers" type="button">العروض</button>
+      <div class="nav-grid">
+        <button class="nav-pill active" data-pane="paneOverview" type="button"><span>🏠</span><span>الرئيسية</span></button>
+        <button class="nav-pill" data-pane="paneWithdraw" type="button"><span>💸</span><span>السحب</span></button>
+        <button class="nav-pill" data-pane="paneOffers" type="button"><span>🎯</span><span>المهام</span></button>
+        <button class="nav-pill" data-pane="paneReferral" type="button"><span>🤝</span><span>الإحالة</span></button>
+        <button class="nav-pill" data-pane="paneRules" type="button"><span>📜</span><span>القوانين</span></button>
       </div>
 
       <div class="pane active" id="paneOverview">
@@ -203,37 +334,34 @@
           </div>
         </div>
 
-        <div class="ref-card">
-          <div>
-            <div class="stat-label">كود الإحالة الخاص بك</div>
-            <div class="ref-code" id="refCodeVal">—</div>
+        <div class="feature-box">
+          <div class="feature-head">
+            <div class="feature-title"><span class="emoji-chip">🪪</span><span>اسم المستخدم أو المعرّف الخاص</span></div>
           </div>
-          <button class="btn-copy" id="copyBtn" type="button">نسخ الكود</button>
+          <label for="usernameInput">اختر اسم مستخدم خاص بك (أو يبقى المعرّف الرقمي)</label>
+          <div class="inline-row">
+            <input id="usernameInput" type="text" maxlength="20" placeholder="مثال: zayd_pro" />
+            <button class="btn-mini" id="saveUsernameBtn" type="button">حفظ</button>
+          </div>
         </div>
 
-        <div class="ref-card">
-          <div style="min-width:0; flex:1;">
-            <div class="stat-label">رابط الدعوة المباشر</div>
-            <div class="ref-code" id="refLinkVal" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">—</div>
-          </div>
-          <button class="btn-copy" id="copyLinkBtn" type="button">نسخ الرابط</button>
-        </div>
-
-        <div class="ref-meta">
+        <div class="stats">
           <div class="stat-box">
             <div class="stat-label">أرباح الإحالات</div>
             <div class="stat-val" id="refEarningsVal">0.0000</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">حالة الإحالة</div>
-            <div class="stat-val" id="referredByVal" style="font-size:0.95rem; direction:ltr; color:#6ee7b7;">بدون مُحيل</div>
+            <div class="stat-val" id="referredByVal" style="font-size:0.95rem; color:#99f6e4;">بدون مُحيل</div>
           </div>
         </div>
       </div>
 
       <div class="pane" id="paneWithdraw">
-        <div class="section-card">
-          <div class="section-head"><div class="section-title">طلب سحب جديد (USDT TRC20)</div></div>
+        <div class="feature-box">
+          <div class="feature-head">
+            <div class="feature-title"><span class="emoji-chip">💸</span><span>طلب سحب جديد (USDT TRC20)</span></div>
+          </div>
           <label for="walletInput">عنوان المحفظة</label>
           <input id="walletInput" type="text" placeholder="T..." />
           <label for="amountInput">المبلغ المطلوب</label>
@@ -241,9 +369,9 @@
           <button class="btn btn-primary" id="withdrawBtn" type="button">إرسال طلب السحب</button>
         </div>
 
-        <div class="section-card">
-          <div class="section-head">
-            <div class="section-title">سجل السحوبات</div>
+        <div class="feature-box">
+          <div class="feature-head">
+            <div class="feature-title"><span class="emoji-chip">🧾</span><span>سجل السحوبات</span></div>
             <div class="count-pill" id="withdrawalsCount">0</div>
           </div>
           <div class="table-wrap">
@@ -256,17 +384,53 @@
       </div>
 
       <div class="pane" id="paneOffers">
-        <div class="section-card">
-          <div class="section-head">
-            <div class="section-title">سجل العروض</div>
+        <div class="feature-box">
+          <div class="feature-head">
+            <div class="feature-title"><span class="emoji-chip">🎯</span><span>المهام وسجل العروض</span></div>
             <div class="count-pill" id="offersCount">0</div>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>العرض</th><th>المزود</th><th>المكافأة</th><th>الحالة</th></tr></thead>
+              <thead><tr><th>المهمة</th><th>المزود</th><th>المكافأة</th><th>الحالة</th></tr></thead>
               <tbody id="offersBody"></tbody>
             </table>
           </div>
+        </div>
+      </div>
+
+      <div class="pane" id="paneReferral">
+        <div class="feature-box">
+          <div class="feature-head">
+            <div class="feature-title"><span class="emoji-chip">🤝</span><span>كود الإحالة ورابط الدعوة</span></div>
+          </div>
+          <div class="ref-row">
+            <div>
+              <div class="stat-label">كود الإحالة الخاص بك</div>
+              <div class="ref-code" id="refCodeVal">—</div>
+            </div>
+            <button class="btn-copy" id="copyBtn" type="button">نسخ الكود</button>
+          </div>
+          <div class="ref-row">
+            <div style="min-width:0; flex:1;">
+              <div class="stat-label">رابط الدعوة المباشر</div>
+              <div class="ref-code" id="refLinkVal">—</div>
+            </div>
+            <button class="btn-copy" id="copyLinkBtn" type="button">نسخ الرابط</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane" id="paneRules">
+        <div class="feature-box">
+          <div class="feature-head">
+            <div class="feature-title"><span class="emoji-chip">📜</span><span>القوانين والشروط</span></div>
+          </div>
+          <ul class="rules-list">
+            <li class="rules-item"><b>1. حساب واحد لكل مستخدم:</b> يُمنع إنشاء حسابات متعددة أو استخدام أدوات تلاعب لإتمام المهام.</li>
+            <li class="rules-item"><b>2. مراجعة العروض والسحوبات:</b> تُضاف المكافآت بعد تأكيد المزود، وتُراجع طلبات السحب يدوياً قبل التنفيذ.</li>
+            <li class="rules-item"><b>3. دقة عنوان المحفظة:</b> تأكد من إدخال عنوان <b>USDT (TRC20)</b> صحيح؛ المنصة غير مسؤولة عن التحويل لعنوان خاطئ.</li>
+            <li class="rules-item"><b>4. الإحالات العادلة:</b> تُحتسب مكافآت الدعوة فقط على الحسابات الحقيقية والنشطة.</li>
+          </ul>
         </div>
       </div>
 
@@ -295,6 +459,7 @@
     const passInput = document.getElementById("password");
     const togglePassBtn = document.getElementById("togglePassBtn");
     const eyeIcon = document.getElementById("eyeIcon");
+    const headerUserBadge = document.getElementById("headerUserBadge");
 
     const urlRef = new URLSearchParams(window.location.search).get("ref");
     if (urlRef) document.getElementById("refCodeInput").value = urlRef.trim();
@@ -325,7 +490,6 @@
       submitBtn.textContent = signup ? "إنشاء الحساب" : "دخول";
       msg.className = "msg";
     }
-
     modeLogin.addEventListener("click", () => setMode(false));
     modeSignup.addEventListener("click", () => setMode(true));
 
@@ -333,7 +497,7 @@
       const m = (err?.message || "").toLowerCase();
       if (m.includes("invalid login")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
       if (m.includes("already registered")) return "هذا البريد الإلكتروني مسجل مسبقاً.";
-      if (m.includes("row-level security") || m.includes("policy")) return "الرصيد غير كافٍ أو لا توجد صلاحية لإتمام السحب.";
+      if (m.includes("row-level security") || m.includes("policy")) return "الرصيد غير كافٍ أو لا توجد صلاحية لإتمام العملية.";
       if (m.includes("column")) return "يوجد نقص في أعمدة قاعدة البيانات.";
       return "تعذر إتمام العملية حالياً، حاول مرة أخرى.";
     }
@@ -355,12 +519,40 @@
       return w.length > 12 ? `${w.slice(0, 6)}...${w.slice(-5)}` : w;
     }
 
+    function numericIdFromUuid(uid) {
+      let hash = 0;
+      for (let i = 0; i < uid.length; i++) {
+        hash = (hash * 31 + uid.charCodeAt(i)) % 900000;
+      }
+      return `ID-${100000 + hash}`;
+    }
+
+    function confirmCopy(btn, textToCopy, okMsg) {
+      if (!textToCopy || textToCopy === "—") return;
+      navigator.clipboard?.writeText(textToCopy);
+      const oldText = btn.textContent;
+      btn.textContent = "تم النسخ ✓";
+      btn.classList.add("copied");
+      showMsg(okMsg);
+      setTimeout(() => {
+        btn.textContent = oldText;
+        btn.classList.remove("copied");
+      }, 2000);
+    }
+
     async function loadDashboard(user) {
       currentUser = user;
       authArea.style.display = "none";
       dashboard.classList.add("active");
-      pageSub.textContent = "الحساب، العروض، السحب، والإحالات";
-      document.getElementById("userEmail").textContent = user.email;
+      headerUserBadge.style.display = "block";
+      pageSub.textContent = "لوحة التحكم";
+
+      const numId = numericIdFromUuid(user.id);
+      const localName = localStorage.getItem(`cz_user_${user.id}`) || "";
+
+      document.getElementById("headerIdText").textContent = localName ? `@${localName}` : numId;
+      document.getElementById("headerEmailText").textContent = localName ? numId : user.email;
+      document.getElementById("usernameInput").value = localName;
 
       const { data: profile, error: pErr } = await sb
         .from("profiles")
@@ -394,7 +586,7 @@
       const wList = withdrawals || [];
       document.getElementById("withdrawalsCount").textContent = wList.length;
       document.getElementById("withdrawalsBody").innerHTML = wList.length
-        ? wList.map((w) => `<tr><td style="direction:ltr; text-align:right;">${shortWallet(w.wallet_address)}</td><td style="color:#34d399; font-weight:800; direction:ltr; text-align:right;">${Number(w.amount).toFixed(2)}</td><td>${statusBadge(w.status)}</td></tr>`).join("")
+        ? wList.map((w) => `<tr><td style="direction:ltr; text-align:right;">${shortWallet(w.wallet_address)}</td><td style="color:#2dd4bf; font-weight:800; direction:ltr; text-align:right;">${Number(w.amount).toFixed(2)}</td><td>${statusBadge(w.status)}</td></tr>`).join("")
         : `<tr><td colspan="3" class="empty">لا توجد طلبات سحب بعد.</td></tr>`;
 
       const { data: offers, error: oErr } = await sb
@@ -408,9 +600,26 @@
       const oList = offers || [];
       document.getElementById("offersCount").textContent = oList.length;
       document.getElementById("offersBody").innerHTML = oList.length
-        ? oList.map((o) => `<tr><td>${o.offer_name}</td><td>${o.provider}</td><td style="color:#34d399; font-weight:800; direction:ltr; text-align:right;">+${Number(o.user_payout).toFixed(4)}</td><td>${statusBadge(o.status)}</td></tr>`).join("")
-        : `<tr><td colspan="4" class="empty">لا توجد عروض مسجلة بعد.</td></tr>`;
+        ? oList.map((o) => `<tr><td>${o.offer_name}</td><td>${o.provider}</td><td style="color:#2dd4bf; font-weight:800; direction:ltr; text-align:right;">+${Number(o.user_payout).toFixed(4)}</td><td>${statusBadge(o.status)}</td></tr>`).join("")
+        : `<tr><td colspan="4" class="empty">لا توجد مهام مكتملة بعد.</td></tr>`;
     }
+
+    document.getElementById("saveUsernameBtn").addEventListener("click", () => {
+      if (!currentUser) return;
+      const clean = document.getElementById("usernameInput").value.trim().replace(/[^a-zA-Z0-9_]/g, "");
+      const numId = numericIdFromUuid(currentUser.id);
+      if (clean) {
+        localStorage.setItem(`cz_user_${currentUser.id}`, clean);
+        document.getElementById("headerIdText").textContent = `@${clean}`;
+        document.getElementById("headerEmailText").textContent = numId;
+        showMsg("تم حفظ اسم المستخدم الخاص بك.");
+      } else {
+        localStorage.removeItem(`cz_user_${currentUser.id}`);
+        document.getElementById("headerIdText").textContent = numId;
+        document.getElementById("headerEmailText").textContent = currentUser.email;
+        showMsg("تمت العودة إلى المعرّف الرقمي.");
+      }
+    });
 
     document.getElementById("withdrawBtn").addEventListener("click", async () => {
       if (!currentUser) return;
@@ -451,19 +660,18 @@
       }
     });
 
-    document.getElementById("copyBtn").addEventListener("click", () => {
-      const code = document.getElementById("refCodeVal").textContent;
-      if (code && code !== "—") { navigator.clipboard.writeText(code); showMsg("تم نسخ كود الإحالة."); }
+    document.getElementById("copyBtn").addEventListener("click", function () {
+      confirmCopy(this, document.getElementById("refCodeVal").textContent, "تم نسخ كود الإحالة.");
     });
 
-    document.getElementById("copyLinkBtn").addEventListener("click", () => {
-      const link = document.getElementById("refLinkVal").textContent;
-      if (link && link !== "—") { navigator.clipboard.writeText(link); showMsg("تم نسخ رابط الدعوة المباشر."); }
+    document.getElementById("copyLinkBtn").addEventListener("click", function () {
+      confirmCopy(this, document.getElementById("refLinkVal").textContent, "تم نسخ رابط الدعوة المباشر.");
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       await sb.auth.signOut();
       currentUser = null;
+      headerUserBadge.style.display = "none";
       dashboard.classList.remove("active");
       authArea.style.display = "block";
       pageSub.textContent = "بوابة الحساب الآمنة";
