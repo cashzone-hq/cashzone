@@ -6,18 +6,18 @@
   <title>CashZone — تسجيل الدخول</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #080d16;
-      --card: #101927;
-      --field: #162235;
-      --border: #23344f;
+      --bg: #070c14;
+      --card: #0f1826;
+      --field: #152134;
+      --border: #233552;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-2: #059669;
+      --emerald: #10b981;
+      --cyan: #2dd4bf;
       --danger: #fb7185;
     }
 
@@ -30,7 +30,8 @@
       padding: 20px;
       color: var(--text);
       background:
-        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.16), transparent 48%),
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(45, 212, 191, 0.08), transparent 40%),
         var(--bg);
     }
 
@@ -39,36 +40,42 @@
       max-width: 420px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 28px 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border-radius: 24px;
+      padding: 30px 24px;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.55);
     }
 
     .logo-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 22px;
+      gap: 12px;
+      margin-bottom: 24px;
     }
 
-    .logo-mark {
-      width: 60px;
-      height: 60px;
-      border-radius: 18px;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 1.35rem;
-      letter-spacing: 0.5px;
-      color: #042217;
-      background: linear-gradient(135deg, #34d399, #059669);
-      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.28);
+    .logo-svg {
+      width: 78px;
+      height: 78px;
+      filter: drop-shadow(0 14px 28px rgba(16, 185, 129, 0.32));
     }
 
-    .brand-title { font-size: 1.55rem; font-weight: 800; }
-    .brand-title b { color: #34d399; }
-    .subtitle { font-size: 0.9rem; color: var(--muted); }
+    .brand-title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      line-height: 1.1;
+    }
+    .brand-title b {
+      background: linear-gradient(135deg, #34d399, #2dd4bf);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
 
     .tabs {
       display: grid;
@@ -85,16 +92,15 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 9px;
+      padding: 10px;
       border-radius: 10px;
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
     }
-
     .tab-btn.active {
-      background: var(--accent);
-      color: #042217;
+      background: linear-gradient(135deg, #34d399, #059669);
+      color: #032116;
     }
 
     .msg {
@@ -121,7 +127,7 @@
       margin-bottom: 14px;
       outline: none;
     }
-    input:focus { border-color: var(--accent); }
+    input:focus { border-color: var(--emerald); }
 
     .btn {
       width: 100%;
@@ -132,8 +138,17 @@
       font-size: 0.95rem;
       cursor: pointer;
     }
-    .btn-primary { background: linear-gradient(135deg, #34d399, var(--accent-2)); color: #042217; }
-    .btn-exit { background: var(--field); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.35); margin-top: 10px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #34d399, #059669);
+      color: #032116;
+      box-shadow: 0 10px 22px rgba(16, 185, 129, 0.25);
+    }
+    .btn-exit {
+      background: var(--field);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      margin-top: 10px;
+    }
 
     .session-box { display: none; text-align: center; }
     .session-box.active { display: block; }
@@ -151,7 +166,25 @@
 <body>
   <div class="card">
     <div class="logo-wrap">
-      <div class="logo-mark" aria-hidden="true">CZ</div>
+      <svg class="logo-svg" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار CashZone">
+        <defs>
+          <linearGradient id="czHex" x1="12" y1="8" x2="84" y2="88" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#34D399" />
+            <stop offset="55%" stop-color="#059669" />
+            <stop offset="100%" stop-color="#0F766E" />
+          </linearGradient>
+          <linearGradient id="czGlow" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#CCFBF1" stop-opacity="0.85" />
+          </linearGradient>
+        </defs>
+        <path d="M48 6L84 27V69L48 90L12 69V27L48 6Z" fill="url(#czHex)" stroke="#A7F3D0" stroke-opacity="0.35" stroke-width="2" />
+        <path d="M48 15L75 31V65L48 81L21 65V31L48 15Z" stroke="#042217" stroke-opacity="0.22" stroke-width="2" />
+        <path d="M62 34.5C58.6 31.2 54 29.5 48.8 29.5C38.4 29.5 31 37 31 48C31 59 38.4 66.5 48.8 66.5C54.2 66.5 58.9 64.7 62.4 61.1" stroke="url(#czGlow)" stroke-width="7.5" stroke-linecap="round" />
+        <path d="M47 48L66 31M66 31H54M66 31V43" stroke="#ECFDF5" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="72" cy="70" r="10" fill="#0F1826" stroke="#2DD4BF" stroke-width="2.5" />
+        <path d="M68 70.2L70.8 73L76.2 67.4" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
       <div class="brand-title">Cash<b>Zone</b></div>
       <div class="subtitle">بوابة الحساب الآمنة</div>
     </div>
