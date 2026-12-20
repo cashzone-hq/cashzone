@@ -9,49 +9,59 @@
     :root { --bg:#070d1a; --card:#0f192e; --card2:#13213d; --accent:#2563eb; --accent2:#38bdf8; --text:#f1f5f9; --muted:#94a3b8; --border:#1e335c; }
     * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
     body { margin:0; background:radial-gradient(circle at top,#102347 0%,var(--bg) 55%); color:var(--text); display:flex; min-height:100vh; }
-    aside { width:250px; background:rgba(9,17,34,.95); border-left:1px solid var(--border); padding:22px; display:flex; flex-direction:column; gap:10px; }
-    .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:1.25rem; margin-bottom:16px; }
-    .nav-btn { background:none; border:0; color:var(--muted); text-align:right; padding:11px 14px; border-radius:10px; cursor:pointer; font-size:.95rem; transition:.2s; }
-    .nav-btn.active, .nav-btn:hover { background:linear-gradient(90deg,rgba(37,99,235,.28),rgba(56,189,248,.12)); color:#fff; border:1px solid rgba(56,189,248,.35); }
-    main { flex:1; padding:26px; max-width:1020px; margin:0 auto; width:100%; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:20px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:0 12px 30px rgba(0,0,0,.28); }
-    .val { font-size:1.7rem; font-weight:800; color:var(--accent2); margin-top:6px; }
+    aside { width:240px; background:rgba(9,17,34,.95); border-left:1px solid var(--border); padding:20px; display:flex; flex-direction:column; gap:10px; flex-shrink:0; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.2rem; margin-bottom:14px; }
+    .nav { display:flex; flex-direction:column; gap:8px; }
+    .nav-btn { background:none; border:1px solid transparent; color:var(--muted); text-align:right; padding:10px 12px; border-radius:10px; cursor:pointer; font-size:.92rem; }
+    .nav-btn.active, .nav-btn:hover { background:rgba(37,99,235,.22); color:#fff; border-color:rgba(56,189,248,.4); }
+    main { flex:1; padding:22px; max-width:980px; margin:0 auto; width:100%; min-width:0; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
+    .val { font-size:1.65rem; font-weight:800; color:var(--accent2); margin-top:6px; }
     input { width:100%; padding:12px 14px; border-radius:11px; border:1px solid var(--border); background:var(--card2); color:#fff; margin-top:9px; outline:none; }
     input:focus { border-color:var(--accent2); }
     input:-webkit-autofill, input:-webkit-autofill:focus { -webkit-text-fill-color:#fff; -webkit-box-shadow:0 0 0 1000px var(--card2) inset; }
     button.primary { width:100%; padding:12px; border-radius:11px; border:0; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-weight:800; cursor:pointer; margin-top:12px; }
     .row-btns { display:flex; gap:8px; margin-top:10px; }
     .row-btns button { flex:1; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--card2); color:#fff; cursor:pointer; font-weight:700; }
+    code { display:block; background:var(--card2); padding:10px; border-radius:10px; overflow-x:auto; direction:ltr; text-align:left; font-size:.82rem; }
     table { width:100%; border-collapse:collapse; font-size:.9rem; }
-    th, td { padding:11px; border-bottom:1px solid var(--border); text-align:right; }
+    th, td { padding:10px; border-bottom:1px solid var(--border); text-align:right; }
     .hidden { display:none; }
-    @media (max-width:768px) { body{flex-direction:column;} aside{width:100%; flex-direction:row; align-items:center; overflow-x:auto; border-left:0; border-bottom:1px solid var(--border); padding:12px;} .brand{margin:0 0 0 8px; white-space:nowrap;} .nav-btn{white-space:nowrap; padding:8px 12px;} }
+    @media (max-width:768px) {
+      body { flex-direction:column; }
+      aside { width:100%; border-left:0; border-bottom:1px solid var(--border); padding:12px; gap:10px; }
+      .brand { margin:0; }
+      .nav { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+      .nav-btn { text-align:center; padding:8px 4px; font-size:.8rem; }
+      main { padding:14px; }
+    }
   </style>
 </head>
 <body>
   <aside>
     <div class="brand">
-      <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
-        <defs><linearGradient id="czg" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
-        <rect width="40" height="40" rx="12" fill="url(#czg)"/>
-        <path d="M25.5 13.5A8.5 8.5 0 1 0 25.5 26.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M22 14h6l-6 12h6" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+        <rect width="36" height="36" rx="10" fill="#2563eb"/>
+        <circle cx="18" cy="18" r="8" stroke="#fff" stroke-width="2.6"/>
+        <path d="M18 13v10M15.5 16h5M15.5 20h5" stroke="#bae6fd" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
       <span>كاش زون</span>
     </div>
-    <button class="nav-btn active" onclick="showTab('dash',this)">الرئيسية</button>
-    <button class="nav-btn" onclick="showTab('offers',this)">العروض</button>
-    <button class="nav-btn" onclick="showTab('refs',this)">الإحالات (10%)</button>
-    <button class="nav-btn" onclick="showTab('withdraw',this)">السحب</button>
+    <div class="nav">
+      <button class="nav-btn active" onclick="showTab('dash',this)">الرئيسية</button>
+      <button class="nav-btn" onclick="showTab('offers',this)">العروض</button>
+      <button class="nav-btn" onclick="showTab('refs',this)">الإحالات</button>
+      <button class="nav-btn" onclick="showTab('withdraw',this)">السحب</button>
+    </div>
   </aside>
 
   <main>
-    <div id="authBox" class="card" style="max-width:430px; margin:24px auto;">
+    <div id="authBox" class="card" style="max-width:430px; margin:20px auto;">
       <h3 style="margin:0 0 6px;">تسجيل الدخول / إنشاء حساب</h3>
       <input id="email" type="email" placeholder="البريد الإلكتروني" />
       <input id="password" type="password" placeholder="كلمة المرور" />
-      <input id="refCode" placeholder="كود الإحالة (اختياري)" />
+      <input id="refCode" placeholder="كود الدعوة (اختياري)" />
       <button class="primary" onclick="signIn()">دخول</button>
       <div class="row-btns">
         <button type="button" onclick="signUp()">إنشاء حساب جديد</button>
@@ -63,35 +73,36 @@
       <section id="tab-dash">
         <div class="grid">
           <div class="card"><div>الرصيد المتاح</div><div class="val" id="balance">$0.00</div></div>
-          <div class="card"><div>أرباح الإحالات</div><div class="val" id="refEarned">$0.00</div></div>
+          <div class="card"><div>مكافآت الدعوات</div><div class="val" id="refEarned">$0.00</div></div>
           <div class="card"><div>المهام المكتملة</div><div class="val" id="offersCount">0</div></div>
         </div>
         <div class="card">
-          <h4 style="margin-top:0;">سجل العروض الأخيرة</h4>
-          <table><thead><tr><th>العرض</th><th>المصدر</th><th>الربح</th><th>الحالة</th></tr></thead><tbody id="logsBody"></tbody></table>
+          <h4 style="margin-top:0;">سجل المهام</h4>
+          <table><thead><tr><th>المهمة</th><th>المصدر</th><th>المكافأة</th><th>الحالة</th></tr></thead><tbody id="logsBody"></tbody></table>
         </div>
       </section>
 
       <section id="tab-offers" class="hidden">
         <div class="card">
-          <h3>العروض المتاحة (نسبة المستخدم 65%)</h3>
-          <p style="color:var(--muted);">يتم اعتماد المكافآت تلقائياً عبر Postback إلى دالة <code>postback</code>.</p>
-          <p>معرّفك للمهام: <code id="myUid"></code></p>
+          <h3>المهام المتاحة</h3>
+          <p style="color:var(--muted);">تُضاف المكافآت تلقائياً إلى رصيدك بعد إتمام المهمة.</p>
+          <p>معرّف الحساب:</p>
+          <code id="myUid"></code>
         </div>
       </section>
 
       <section id="tab-refs" class="hidden">
         <div class="card">
-          <h3>نظام الإحالات (10%)</h3>
-          <p>شارك رابطك لتحصل على 10% من أرباح المدعوين:</p>
+          <h3>دعوة الأصدقاء</h3>
+          <p style="color:var(--muted);">شارك رابطك لتحصل على مكافأة دعوة ثابتة من المنصة.</p>
           <input id="myRefLink" readonly />
         </div>
       </section>
 
       <section id="tab-withdraw" class="hidden">
         <div class="card" style="max-width:480px;">
-          <h3>طلب سحب (USDT TRC20 / كريبتو)</h3>
-          <input id="walletAddr" placeholder="عنوان المحفظة" />
+          <h3>سحب الرصيد</h3>
+          <input id="walletAddr" placeholder="عنوان المحفظة (USDT TRC20)" />
           <input id="amount" type="number" step="0.01" placeholder="المبلغ بالدولار" />
           <button class="primary" onclick="requestWithdraw()">إرسال طلب السحب</button>
           <p id="wdMsg" style="color:var(--accent2);"></p>
@@ -127,7 +138,7 @@
       const password = document.getElementById("password").value;
       const refCode = document.getElementById("refCode").value.trim();
       const { data, error } = await sb.auth.signUp({ email, password, options: { data: { referred_by: refCode || null } } });
-      document.getElementById("authMsg").textContent = error ? arErr(error.message) : "تم إنشاء الحساب، تحقق من بريدك أو سجل دخول.";
+      document.getElementById("authMsg").textContent = error ? arErr(error.message) : "تم إنشاء الحساب، سجل دخول.";
       if (data?.session?.user) loadApp(data.session.user);
     }
 
