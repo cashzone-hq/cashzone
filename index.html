@@ -115,9 +115,30 @@
     .tab-btn { border: none; background: transparent; color: var(--muted); padding: 11px; border-radius: 10px; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
     .tab-btn.active { background: linear-gradient(135deg, #2dd4bf, #059669); color: #032116; }
 
-    .msg { display: none; padding: 12px 14px; border-radius: 13px; font-size: 0.9rem; font-weight: 700; overflow-wrap: anywhere; }
-    .msg.ok { display: block; background: rgba(20, 184, 166, 0.16); border: 1px solid rgba(45, 212, 191, 0.42); color: #99f6e4; }
-    .msg.err { display: block; background: rgba(251, 113, 133, 0.16); border: 1px solid rgba(251, 113, 133, 0.42); color: #fecdd3; }
+    .msg {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .msg.ok { display: flex; background: rgba(20, 184, 166, 0.16); border: 1px solid rgba(45, 212, 191, 0.42); color: #99f6e4; }
+    .msg.err { display: flex; background: rgba(251, 113, 133, 0.16); border: 1px solid rgba(251, 113, 133, 0.42); color: #fecdd3; }
+    .msg-close {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
 
     label { display: block; font-size: 0.88rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
     input { width: 100%; padding: 13px 14px; border-radius: 13px; border: 1px solid var(--border); background: var(--field); color: var(--text); font-size: 0.98rem; margin-bottom: 13px; outline: none; }
@@ -250,7 +271,10 @@
       </div>
     </div>
 
-    <div id="msg" class="msg"></div>
+    <div id="msg" class="msg" role="status" aria-live="polite">
+      <span id="msgText"></span>
+      <button class="msg-close" id="msgCloseBtn" type="button" aria-label="إغلاق الإشعار">✕</button>
+    </div>
 
     <div id="authArea">
       <div class="tabs">
@@ -391,8 +415,12 @@
     let currentBalance = 0;
     let isBanned = false;
     let isSignup = false;
+    let msgTimer = null;
+    const copyTimers = new WeakMap();
 
     const msg = document.getElementById("msg");
+    const msgText = document.getElementById("msgText");
+    const msgCloseBtn = document.getElementById("msgCloseBtn");
     const modeLogin = document.getElementById("modeLogin");
     const modeSignup = document.getElementById("modeSignup");
     const refWrap = document.getElementById("refWrap");
@@ -412,6 +440,16 @@
     const urlRef = new URLSearchParams(window.location.search).get("ref");
     if (urlRef) document.getElementById("refCodeInput").value = urlRef.trim();
 
+    function hideMsg() {
+      if (msgTimer) {
+        clearTimeout(msgTimer);
+        msgTimer = null;
+      }
+      msg.className = "msg";
+      msgText.textContent = "";
+    }
+    msgCloseBtn.addEventListener("click", hideMsg);
+
     function setDrawer(open) {
       navDrawer.classList.toggle("open", open);
       drawerBackdrop.classList.toggle("open", open);
@@ -426,6 +464,7 @@
         document.querySelectorAll(".pane").forEach((p) => p.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(btn.dataset.pane).classList.add("active");
+        hideMsg();
         setDrawer(false);
       });
     });
@@ -445,7 +484,7 @@
       modeSignup.classList.toggle("active", signup);
       refWrap.style.display = signup ? "block" : "none";
       submitBtn.textContent = signup ? "إنشاء الحساب" : "دخول";
-      msg.className = "msg";
+      hideMsg();
     }
     modeLogin.addEventListener("click", () => setMode(false));
     modeSignup.addEventListener("click", () => setMode(true));
@@ -459,9 +498,13 @@
       return "تعذر إتمام العملية حالياً، حاول مرة أخرى.";
     }
 
-    function showMsg(text, isErr = false) {
-      msg.textContent = text;
+    function showMsg(text, isErr = false, autoHideMs = 3200) {
+      if (msgTimer) clearTimeout(msgTimer);
+      msgText.textContent = text;
       msg.className = "msg " + (isErr ? "err" : "ok");
+      if (autoHideMs > 0) {
+        msgTimer = setTimeout(hideMsg, autoHideMs);
+      }
     }
 
     function statusBadge(s) {
@@ -488,17 +531,47 @@
       return `@${base}_${suffix}`;
     }
 
-    function confirmCopy(btn, textToCopy, okMsg) {
-      if (!textToCopy || textToCopy === "—") return;
-      navigator.clipboard?.writeText(textToCopy);
-      const oldText = btn.textContent;
-      btn.textContent = "تم النسخ ✓";
+    function setCopiedState(btn, label) {
+      if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
+      if (copyTimers.has(btn)) clearTimeout(copyTimers.get(btn));
+      btn.textContent = label;
       btn.classList.add("copied");
-      showMsg(okMsg);
-      setTimeout(() => {
-        btn.textContent = oldText;
+      const t = setTimeout(() => {
+        btn.textContent = btn.dataset.origText;
         btn.classList.remove("copied");
+        copyTimers.delete(btn);
       }, 2000);
+      copyTimers.set(btn, t);
+    }
+
+    async function writeClipboardSafe(text) {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    async function confirmCopy(btn, textToCopy, okMsg) {
+      if (!textToCopy || textToCopy === "—") return;
+      const ok = await writeClipboardSafe(textToCopy);
+      if (ok) {
+        setCopiedState(btn, "تم النسخ ✓");
+        showMsg(okMsg, false, 2600);
+      } else {
+        showMsg("تعذر النسخ تلقائياً، انسخ النص يدوياً.", true, 3500);
+      }
     }
 
     async function loadDashboard(user) {
@@ -518,7 +591,7 @@
         .eq("id", user.id)
         .maybeSingle();
 
-      if (pErr) return showMsg(translateError(pErr), true);
+      if (pErr) return showMsg(translateError(pErr), true, 4500);
 
       currentBalance = Number(profile?.balance || 0);
       isBanned = Boolean(profile?.is_banned);
@@ -539,7 +612,7 @@
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
-      if (wErr) return showMsg(translateError(wErr), true);
+      if (wErr) return showMsg(translateError(wErr), true, 4500);
 
       const wList = withdrawals || [];
       document.getElementById("withdrawalsCount").textContent = wList.length;
@@ -553,7 +626,7 @@
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
-      if (oErr) return showMsg(translateError(oErr), true);
+      if (oErr) return showMsg(translateError(oErr), true, 4500);
 
       const oList = offers || [];
       document.getElementById("offersCount").textContent = oList.length;
@@ -564,22 +637,22 @@
 
     document.getElementById("withdrawBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      if (isBanned) return showMsg("هذا الحساب محظور مؤقتاً.", true);
+      if (isBanned) return showMsg("هذا الحساب محظور مؤقتاً.", true, 4000);
 
       const wallet = document.getElementById("walletInput").value.trim();
       const amount = Number(document.getElementById("amountInput").value);
 
-      if (!wallet.startsWith("T") || wallet.length < 25) return showMsg("أدخل عنوان محفظة USDT TRC20 صحيح يبدأ بحرف T.", true);
-      if (currentBalance < MIN_WITHDRAW) return showMsg("الحد الأدنى للسحب 5.00$ ويجب أن يكون رصيدك 5.00$ على الأقل.", true);
-      if (!amount || amount < MIN_WITHDRAW) return showMsg("أدخل مبلغ سحب لا يقل عن 5.00$.", true);
-      if (amount > currentBalance) return showMsg("الرصيد المتاح غير كافٍ لإتمام هذا السحب.", true);
+      if (!wallet.startsWith("T") || wallet.length < 25) return showMsg("أدخل عنوان محفظة USDT TRC20 صحيح يبدأ بحرف T.", true, 4000);
+      if (currentBalance < MIN_WITHDRAW) return showMsg("الحد الأدنى للسحب 5.00$ ويجب أن يكون رصيدك 5.00$ على الأقل.", true, 4000);
+      if (!amount || amount < MIN_WITHDRAW) return showMsg("أدخل مبلغ سحب لا يقل عن 5.00$.", true, 4000);
+      if (amount > currentBalance) return showMsg("الرصيد المتاح غير كافٍ لإتمام هذا السحب.", true, 4000);
 
       const { error } = await sb.from("withdrawals").insert({ user_id: currentUser.id, wallet_address: wallet, method: "USDT TRC20", amount, status: "pending" });
-      if (error) return showMsg(translateError(error), true);
+      if (error) return showMsg(translateError(error), true, 4500);
 
       document.getElementById("walletInput").value = "";
       document.getElementById("amountInput").value = "";
-      showMsg("تم إرسال طلب السحب بنجاح وهو قيد المراجعة.");
+      showMsg("تم إرسال طلب السحب بنجاح وهو قيد المراجعة.", false, 4000);
       await loadDashboard(currentUser);
     });
 
@@ -587,17 +660,17 @@
       const email = document.getElementById("email").value.trim();
       const password = passInput.value;
       const referred_by = document.getElementById("refCodeInput").value.trim();
-      if (!email || !password) return showMsg("أدخل البريد الإلكتروني وكلمة المرور.", true);
+      if (!email || !password) return showMsg("أدخل البريد الإلكتروني وكلمة المرور.", true, 3500);
 
       if (isSignup) {
         const { error } = await sb.auth.signUp({ email, password, options: { data: { referred_by } } });
-        if (error) return showMsg(translateError(error), true);
-        showMsg("تم إنشاء الحساب. يمكنك تسجيل الدخول الآن.");
+        if (error) return showMsg(translateError(error), true, 4500);
+        showMsg("تم إنشاء الحساب. يمكنك تسجيل الدخول الآن.", false, 4500);
         setMode(false);
       } else {
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return showMsg(translateError(error), true);
-        showMsg("تم تسجيل الدخول بنجاح.");
+        if (error) return showMsg(translateError(error), true, 4500);
+        showMsg("تم تسجيل الدخول بنجاح.", false, 2600);
         await loadDashboard(data.user);
       }
     });
@@ -619,7 +692,7 @@
       dashboard.classList.remove("active");
       authArea.style.display = "block";
       pageSub.textContent = "بوابة الحساب الآمنة";
-      showMsg("تم تسجيل الخروج.");
+      showMsg("تم تسجيل الخروج.", false, 2600);
     });
 
     sb.auth.getSession().then(({ data: { session } }) => {
