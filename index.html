@@ -407,6 +407,15 @@
     modeLogin.addEventListener("click", () => setMode(false));
     modeSignup.addEventListener("click", () => setMode(true));
 
+    function translateError(err) {
+      const m = (err?.message || "").toLowerCase();
+      if (m.includes("invalid login")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+      if (m.includes("already registered")) return "هذا البريد الإلكتروني مسجل مسبقاً.";
+      if (m.includes("user_payout") || m.includes("column")) return "يوجد نقص في أعمدة جدول العروض، يرجى تحديث قاعدة البيانات.";
+      if (m.includes("infinite recursion")) return "تعارض في صلاحيات قاعدة البيانات، يرجى مراجعة سياسات الأمان.";
+      return "تعذر إتمام العملية حالياً، حاول مرة أخرى.";
+    }
+
     function showMsg(text, isErr = false) {
       msg.textContent = text;
       msg.className = "msg " + (isErr ? "err" : "ok");
@@ -431,7 +440,7 @@
         .eq("id", user.id)
         .maybeSingle();
 
-      if (pErr) return showMsg(pErr.message, true);
+      if (pErr) return showMsg(translateError(pErr), true);
       if (profile?.is_banned) return showMsg("هذا الحساب محظور مؤقتاً.", true);
 
       document.getElementById("balanceVal").textContent = Number(profile?.balance || 0).toFixed(4);
@@ -444,7 +453,7 @@
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
-      if (oErr) return showMsg(oErr.message, true);
+      if (oErr) return showMsg(translateError(oErr), true);
 
       const list = offers || [];
       document.getElementById("offersCount").textContent = list.length;
@@ -468,12 +477,12 @@
 
       if (isSignup) {
         const { error } = await sb.auth.signUp({ email, password, options: { data: { referred_by } } });
-        if (error) return showMsg(error.message, true);
+        if (error) return showMsg(translateError(error), true);
         showMsg("تم إنشاء الحساب. يمكنك تسجيل الدخول الآن.");
         setMode(false);
       } else {
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return showMsg(error.message, true);
+        if (error) return showMsg(translateError(error), true);
         showMsg("تم تسجيل الدخول بنجاح.");
         await loadDashboard(data.user);
       }
