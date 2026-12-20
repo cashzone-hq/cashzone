@@ -23,8 +23,11 @@
     input:-webkit-autofill, input:-webkit-autofill:focus { -webkit-text-fill-color:#fff; -webkit-box-shadow:0 0 0 1000px var(--card2) inset; }
     button.primary { width:100%; padding:12px; border-radius:11px; border:0; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-weight:800; cursor:pointer; margin-top:12px; }
     .row-btns { display:flex; gap:8px; margin-top:10px; }
-    .row-btns button { flex:1; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--card2); color:#fff; cursor:pointer; font-weight:700; }
-    code { display:block; background:var(--card2); padding:10px; border-radius:10px; overflow-x:auto; direction:ltr; text-align:left; font-size:.82rem; }
+    .row-btns button, button.copy-btn { padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card2); color:#fff; cursor:pointer; font-weight:700; }
+    .row-btns button { flex:1; }
+    .copy-row { display:flex; gap:8px; align-items:center; margin-top:10px; }
+    .copy-row input { margin-top:0; flex:1; direction:ltr; text-align:left; font-size:.85rem; }
+    .tag { display:inline-block; background:var(--card2); border:1px solid var(--border); padding:6px 12px; border-radius:9px; font-weight:700; color:var(--accent2); direction:ltr; }
     table { width:100%; border-collapse:collapse; font-size:.9rem; }
     th, td { padding:10px; border-bottom:1px solid var(--border); text-align:right; }
     .hidden { display:none; }
@@ -61,7 +64,8 @@
       <h3 style="margin:0 0 6px;">تسجيل الدخول / إنشاء حساب</h3>
       <input id="email" type="email" placeholder="البريد الإلكتروني" />
       <input id="password" type="password" placeholder="كلمة المرور" />
-      <input id="refCode" placeholder="كود الدعوة (اختياري)" />
+      <input id="usernameInput" placeholder="اسم المستخدم (عند إنشاء حساب)" />
+      <input id="refCode" placeholder="رمز الدعوة (اختياري)" />
       <button class="primary" onclick="signIn()">دخول</button>
       <div class="row-btns">
         <button type="button" onclick="signUp()">إنشاء حساب جديد</button>
@@ -76,6 +80,10 @@
           <div class="card"><div>مكافآت الدعوات</div><div class="val" id="refEarned">$0.00</div></div>
           <div class="card"><div>المهام المكتملة</div><div class="val" id="offersCount">0</div></div>
         </div>
+        <div class="card" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>الحساب: <span class="tag" id="myHandle">-</span></div>
+          <div>رمز الإحالة: <span class="tag" id="myShortCode">-</span></div>
+        </div>
         <div class="card">
           <h4 style="margin-top:0;">سجل المهام</h4>
           <table><thead><tr><th>المهمة</th><th>المصدر</th><th>المكافأة</th><th>الحالة</th></tr></thead><tbody id="logsBody"></tbody></table>
@@ -86,16 +94,18 @@
         <div class="card">
           <h3>المهام المتاحة</h3>
           <p style="color:var(--muted);">تُضاف المكافآت تلقائياً إلى رصيدك بعد إتمام المهمة.</p>
-          <p>معرّف الحساب:</p>
-          <code id="myUid"></code>
         </div>
       </section>
 
       <section id="tab-refs" class="hidden">
         <div class="card">
           <h3>دعوة الأصدقاء</h3>
-          <p style="color:var(--muted);">شارك رابطك لتحصل على مكافأة دعوة ثابتة من المنصة.</p>
-          <input id="myRefLink" readonly />
+          <p style="color:var(--muted);">رمزك المختصر: <span class="tag" id="refCodeBox">-</span></p>
+          <div class="copy-row">
+            <input id="myRefLink" readonly />
+            <button class="copy-btn" onclick="copyText('myRefLink','refCopyMsg')">نسخ</button>
+          </div>
+          <p id="refCopyMsg" style="color:var(--accent2); font-size:.85rem;"></p>
         </div>
       </section>
 
@@ -116,13 +126,23 @@
     const SUPABASE_ANON_KEY = "sb_publishable_KIghVEUfMbCAXjY3M090QQ_ipMi2KEt";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const urlRef = new URLSearchParams(location.search).get("ref");
+    if (urlRef) document.getElementById("refCode").value = urlRef;
+
     const arErr = (msg = "") => msg.includes("already registered") ? "هذا البريد مسجل مسبقاً، اضغط دخول." : msg.includes("Invalid login") ? "البريد أو كلمة المرور غير صحيحة." : msg;
+    const shortId = (uid = "") => "CZ" + uid.replace(/-/g, "").slice(0, 6).toUpperCase();
 
     function showTab(name, btn) {
       document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
       document.getElementById("tab-" + name).classList.remove("hidden");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
+    }
+
+    function copyText(id, msgId) {
+      const el = document.getElementById(id);
+      navigator.clipboard?.writeText(el.value);
+      document.getElementById(msgId).textContent = "تم النسخ";
     }
 
     async function signIn() {
@@ -136,8 +156,9 @@
     async function signUp() {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
+      const username = document.getElementById("usernameInput").value.trim() || email.split("@")[0];
       const refCode = document.getElementById("refCode").value.trim();
-      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { referred_by: refCode || null } } });
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username, referred_by: refCode || null } } });
       document.getElementById("authMsg").textContent = error ? arErr(error.message) : "تم إنشاء الحساب، سجل دخول.";
       if (data?.session?.user) loadApp(data.session.user);
     }
@@ -145,10 +166,16 @@
     async function loadApp(user) {
       document.getElementById("authBox").classList.add("hidden");
       document.getElementById("appBox").classList.remove("hidden");
-      document.getElementById("myUid").textContent = user.id;
-      document.getElementById("myRefLink").value = `${location.origin}${location.pathname}?ref=${user.id}`;
 
       const { data: profile } = await sb.from("profiles").select("*").eq("id", user.id).single();
+      const handle = profile?.username || user.user_metadata?.username || shortId(user.id);
+      const code = profile?.referral_code || shortId(user.id);
+
+      document.getElementById("myHandle").textContent = "@" + handle;
+      document.getElementById("myShortCode").textContent = code;
+      document.getElementById("refCodeBox").textContent = code;
+      document.getElementById("myRefLink").value = `${location.origin}${location.pathname}?ref=${encodeURIComponent(code)}`;
+
       if (profile) {
         document.getElementById("balance").textContent = `$${Number(profile.balance || 0).toFixed(2)}`;
         document.getElementById("refEarned").textContent = `$${Number(profile.referral_earnings || 0).toFixed(2)}`;
