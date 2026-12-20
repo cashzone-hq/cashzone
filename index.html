@@ -3,270 +3,285 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>كاش زون | CashZone</title>
+  <title>CashZone — منصة المهام والمكافآت</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --bg:#070d1a; --card:#0f192e; --card2:#13213d; --accent:#2563eb; --accent2:#38bdf8; --text:#f1f5f9; --muted:#94a3b8; --border:#1e335c; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:radial-gradient(circle at top,#102347 0%,var(--bg) 55%); color:var(--text); display:flex; min-height:100vh; }
-    aside { width:235px; background:rgba(9,17,34,.95); border-left:1px solid var(--border); padding:20px; display:flex; flex-direction:column; gap:10px; flex-shrink:0; }
-    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.2rem; margin-bottom:14px; }
-    .nav { display:flex; flex-direction:column; gap:8px; }
-    .nav-btn { background:none; border:1px solid transparent; color:var(--muted); text-align:right; padding:10px 12px; border-radius:10px; cursor:pointer; font-size:.92rem; }
-    .nav-btn.active, .nav-btn:hover { background:rgba(37,99,235,.22); color:#fff; border-color:rgba(56,189,248,.4); }
-    main { flex:1; padding:22px; max-width:980px; margin:0 auto; width:100%; min-width:0; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:16px; }
-    .pills { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .pill { background:var(--card2); border:1px solid var(--border); padding:6px 11px; border-radius:9px; font-size:.84rem; color:var(--accent2); font-weight:700; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:16px; }
-    .offers-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:12px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
-    .val { font-size:1.65rem; font-weight:800; color:var(--accent2); margin-top:6px; }
-    .badge { display:inline-block; font-size:.76rem; padding:4px 9px; border-radius:999px; background:rgba(56,189,248,.14); color:var(--accent2); font-weight:700; }
-    .reward { font-size:1.25rem; font-weight:800; color:#38bdf8; margin:10px 0; }
-    input, select { width:100%; padding:12px 14px; border-radius:11px; border:1px solid var(--border); background:var(--card2); color:#fff; margin-top:9px; outline:none; }
-    select { width:auto; margin-top:0; padding:8px 12px; }
-    input:focus { border-color:var(--accent2); }
-    button.primary { width:100%; padding:11px; border-radius:11px; border:0; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-weight:800; cursor:pointer; margin-top:10px; }
-    .row-btns { display:flex; gap:8px; margin-top:10px; }
-    .row-btns button, button.copy-btn { padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--card2); color:#fff; cursor:pointer; font-weight:700; }
-    .row-btns button { flex:1; }
-    .copy-row { display:flex; gap:8px; align-items:center; margin-top:10px; }
-    .copy-row input { margin-top:0; flex:1; direction:ltr; text-align:left; font-size:.85rem; }
-    table { width:100%; border-collapse:collapse; font-size:.9rem; }
-    th, td { padding:10px; border-bottom:1px solid var(--border); text-align:right; }
-    .hidden { display:none; }
-    @media (max-width:768px) {
-      body { flex-direction:column; }
-      aside { width:100%; border-left:0; border-bottom:1px solid var(--border); padding:12px; gap:10px; }
-      .brand { margin:0; }
-      .nav { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-      .nav-btn { text-align:center; padding:8px 4px; font-size:.8rem; }
-      main { padding:14px; }
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 250px; background: var(--panel); border-left: 1px solid var(--border);
+      padding: 20px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .brand { font-size: 1.3rem; font-weight: 700; color: var(--accent); margin-bottom: 12px; }
+    .nav-btn {
+      width: 100%; text-align: right; background: transparent; color: var(--text);
+      border: 1px solid transparent; padding: 11px 14px; border-radius: 10px; cursor: pointer;
+    }
+    .nav-btn.active, .nav-btn:hover { background: var(--card); border-color: var(--border); }
+    .main { flex: 1; padding: 24px; max-width: 980px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; margin-bottom: 16px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .stat-val { font-size: 1.5rem; font-weight: 700; color: var(--accent); margin-top: 6px; }
+    label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.9rem; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); margin-bottom: 12px;
+    }
+    .btn {
+      background: var(--accent); color: #052e16; font-weight: 700; border: none;
+      padding: 11px 18px; border-radius: 10px; cursor: pointer;
+    }
+    .btn-secondary { background: var(--border); color: var(--text); }
+    .msg { padding: 12px; border-radius: 10px; margin-bottom: 14px; display: none; }
+    .msg.err { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fecaca; }
+    .msg.ok { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--accent); color: #a7f3d0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; font-size: 0.9rem; }
+    .hidden { display: none; }
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border); }
     }
   </style>
 </head>
 <body>
-  <aside>
-    <div class="brand">
-      <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
-        <rect width="36" height="36" rx="10" fill="#2563eb"/>
-        <circle cx="18" cy="18" r="8" stroke="#fff" stroke-width="2.6"/>
-        <path d="M18 13v10M15.5 16h5M15.5 20h5" stroke="#bae6fd" stroke-width="2.2" stroke-linecap="round"/>
-      </svg>
-      <span>كاش زون</span>
-    </div>
-    <div class="nav">
-      <button class="nav-btn active" onclick="showTab('dash',this)">الرئيسية</button>
-      <button class="nav-btn" onclick="showTab('offers',this)">العروض</button>
-      <button class="nav-btn" onclick="showTab('refs',this)">الإحالات</button>
-      <button class="nav-btn" onclick="showTab('withdraw',this)">السحب</button>
-    </div>
-  </aside>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">CashZone</div>
+      <button class="nav-btn active" data-tab="home">الرئيسية</button>
+      <button class="nav-btn" data-tab="offers">سجل العروض</button>
+      <button class="nav-btn" data-tab="withdraw">السحب والطلبات</button>
+      <button class="nav-btn btn-secondary hidden" id="logoutBtn">تسجيل الخروج</button>
+    </aside>
 
-  <main>
-    <div id="authBox" class="card" style="max-width:430px; margin:20px auto;">
-      <h3 style="margin:0 0 6px;">تسجيل الدخول / إنشاء حساب</h3>
-      <input id="email" type="email" placeholder="البريد الإلكتروني" />
-      <input id="password" type="password" placeholder="كلمة المرور" />
-      <input id="usernameInput" placeholder="اسم المستخدم (عند إنشاء حساب)" />
-      <input id="refCode" placeholder="رمز الدعوة (اختياري)" />
-      <button class="primary" onclick="signIn()">دخول</button>
-      <div class="row-btns">
-        <button type="button" onclick="signUp()">إنشاء حساب جديد</button>
-      </div>
-      <p id="authMsg" style="color:var(--accent2); font-size:.88rem; margin-top:10px;"></p>
-    </div>
+    <main class="main">
+      <div id="msgBox" class="msg"></div>
 
-    <div id="appBox" class="hidden">
-      <div class="topbar">
-        <div class="pills">
-          <span class="pill" id="topUser">@user</span>
-          <span class="pill" id="topRef">دعوة: REF-0000</span>
-        </div>
-        <button class="copy-btn" onclick="signOut()">خروج</button>
-      </div>
-
-      <section id="tab-dash">
-        <div class="grid">
-          <div class="card"><div>الرصيد المتاح</div><div class="val" id="balance">$0.00</div></div>
-          <div class="card"><div>مكافآت الدعوات</div><div class="val" id="refEarned">$0.00</div></div>
-          <div class="card"><div>المهام المكتملة</div><div class="val" id="offersCount">0</div></div>
-        </div>
-        <div class="card">
-          <h4 style="margin-top:0;">سجل المهام</h4>
-          <table><thead><tr><th>المهمة</th><th>المصدر</th><th>المكافأة</th><th>الحالة</th></tr></thead><tbody id="logsBody"></tbody></table>
+      <!-- شاشة الدخول -->
+      <section id="authSection" class="card">
+        <h2>تسجيل الدخول أو إنشاء حساب</h2>
+        <label for="emailInput">البريد الإلكتروني</label>
+        <input id="emailInput" type="email" placeholder="name@example.com" />
+        <label for="passwordInput">كلمة المرور</label>
+        <input id="passwordInput" type="password" placeholder="••••••••" />
+        <label for="refInput">كود الإحالة (اختياري)</label>
+        <input id="refInput" type="text" placeholder="مثال: REF-A1B2C" />
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" id="loginBtn">دخول</button>
+          <button class="btn btn-secondary" id="signupBtn">حساب جديد</button>
         </div>
       </section>
 
-      <section id="tab-offers" class="hidden">
+      <!-- الرئيسية -->
+      <section id="tab-home" class="hidden">
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <h3 style="margin:0;">المهام المتاحة</h3>
-            <select id="offerType" onchange="renderOffers()">
-              <option value="all">الكل</option>
-              <option value="app">تطبيقات</option>
-              <option value="survey">استطلاعات</option>
-              <option value="game">ألعاب</option>
-            </select>
+          <h2>ملخص الحساب</h2>
+          <p id="userEmail" style="color:var(--muted);"></p>
+          <div class="grid">
+            <div class="card">
+              <div>الرصيد المتاح</div>
+              <div class="stat-val" id="balanceVal">0.0000</div>
+            </div>
+            <div class="card">
+              <div>إجمالي الأرباح</div>
+              <div class="stat-val" id="totalEarnedVal">0.0000</div>
+            </div>
+            <div class="card">
+              <div>كود الإحالة الخاص بك</div>
+              <div class="stat-val" id="refCodeVal">—</div>
+            </div>
           </div>
-          <div class="offers-grid" id="offersList"></div>
         </div>
       </section>
 
-      <section id="tab-refs" class="hidden">
-        <div class="card">
-          <h3>دعوة الأصدقاء</h3>
-          <p style="color:var(--muted);">رمز الدعوة الخاص بك: <span class="pill" id="refCodeBox">-</span></p>
-          <div class="copy-row">
-            <input id="myRefLink" readonly />
-            <button class="copy-btn" onclick="copyText('myRefLink','refCopyMsg')">نسخ</button>
-          </div>
-          <p id="refCopyMsg" style="color:var(--accent2); font-size:.85rem;"></p>
-        </div>
+      <!-- سجل العروض -->
+      <section id="tab-offers" class="card hidden">
+        <h2>سجل العروض والمهام</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>العرض</th>
+              <th>المزود</th>
+              <th>المكافأة</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="offersBody"></tbody>
+        </table>
       </section>
 
+      <!-- السحب -->
       <section id="tab-withdraw" class="hidden">
-        <div class="card" style="max-width:480px;">
-          <h3>سحب الرصيد</h3>
-          <input id="walletAddr" placeholder="عنوان المحفظة (USDT TRC20)" />
-          <input id="amount" type="number" step="0.01" placeholder="المبلغ بالدولار" />
-          <button class="primary" onclick="requestWithdraw()">إرسال طلب السحب</button>
-          <p id="wdMsg" style="color:var(--accent2);"></p>
+        <div class="card">
+          <h2>طلب سحب جديد</h2>
+          <label for="walletInput">عنوان المحفظة (USDT TRC20)</label>
+          <input id="walletInput" type="text" placeholder="T..." />
+          <label for="amountInput">المبلغ</label>
+          <input id="amountInput" type="number" step="0.01" min="0.01" placeholder="10.00" />
+          <button class="btn" id="withdrawBtn">إرسال طلب السحب</button>
+        </div>
+        <div class="card">
+          <h2>طلبات السحب السابقة</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>المحفظة</th>
+                <th>المبلغ</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="withdrawalsBody"></tbody>
+          </table>
         </div>
       </section>
-    </div>
-  </main>
+    </main>
+  </div>
 
   <script>
     const SUPABASE_URL = "https://ufqclerloiiwlqqriiqm.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_KIghVEUfMbCAXjY3M090QQ_ipMi2KEt";
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_KEY = "sb_publishable_KIghVEUfMbCAXjY3M090QQ_ipMi2KEt";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const OFFERS = [
-      { id: "o1", title: "تجربة تطبيق مالي", type: "app", provider: "CPALead", reward: "$0.65", url: "https://example.com" },
-      { id: "o2", title: "استطلاع رأي سريع", type: "survey", provider: "BitLabs", reward: "$0.39", url: "https://example.com" },
-      { id: "o3", title: "الوصول للمستوى 10", type: "game", provider: "AyeT", reward: "$1.30", url: "https://example.com" }
-    ];
+    const msgBox = document.getElementById("msgBox");
+    const showMsg = (text, isErr = false) => {
+      msgBox.textContent = text;
+      msgBox.className = "msg " + (isErr ? "err" : "ok");
+    };
+    const clearMsg = () => { msgBox.className = "msg"; msgBox.textContent = ""; };
 
-    let currentUser = null;
-    const urlRef = new URLSearchParams(location.search).get("ref");
-    if (urlRef) document.getElementById("refCode").value = urlRef;
+    const translateError = (err) => {
+      const m = (err?.message || "").toLowerCase();
+      if (m.includes("invalid login")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+      if (m.includes("already registered")) return "هذا البريد مسجل مسبقاً.";
+      if (m.includes("row-level security")) return "تم رفض العملية بسبب قيود الأمان (تحقق من الرصيد أو حالة الحظر).";
+      return "حدث خطأ أثناء تنفيذ العملية، حاول مرة أخرى.";
+    };
 
-    function arErr(msg = "") {
-      const m = msg.toLowerCase();
-      if (m.includes("anonymous")) return "يرجى إدخال البريد الإلكتروني وكلمة المرور أولاً.";
-      if (m.includes("already registered")) return "هذا البريد مسجل مسبقاً، اضغط دخول.";
-      if (m.includes("invalid login")) return "البريد أو كلمة المرور غير صحيحة.";
-      if (m.includes("email not confirmed")) return "يرجى تأكيد البريد الإلكتروني من صندوق الوارد أولاً.";
-      if (m.includes("password")) return "كلمة المرور ضعيفة أو غير صحيحة.";
-      return "تعذر إتمام العملية، حاول مرة أخرى.";
+    // التنقل بين التبويبات
+    document.querySelectorAll(".nav-btn[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["home", "offers", "withdraw"].forEach((t) => {
+          document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        });
+      });
+    });
+
+    async function loadDashboard(user) {
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      document.getElementById("tab-home").classList.remove("hidden");
+      document.getElementById("userEmail").textContent = user.email;
+
+      const { data: profile, error: pErr } = await sb
+        .from("profiles")
+        .select("balance, total_earned, referral_code, is_banned")
+        .eq("id", user.id)
+        .single();
+
+      if (pErr) return showMsg(translateError(pErr), true);
+      if (profile.is_banned) return showMsg("هذا الحساب محظور مؤقتاً.", true);
+
+      document.getElementById("balanceVal").textContent = Number(profile.balance).toFixed(4);
+      document.getElementById("totalEarnedVal").textContent = Number(profile.total_earned).toFixed(4);
+      document.getElementById("refCodeVal").textContent = profile.referral_code || "—";
+
+      const { data: offers } = await sb
+        .from("offer_logs")
+        .select("offer_name, provider, user_payout, status")
+        .order("created_at", { ascending: false });
+
+      document.getElementById("offersBody").innerHTML = (offers || []).map((o) => `
+        <tr>
+          <td>${o.offer_name}</td>
+          <td>${o.provider}</td>
+          <td>${Number(o.user_payout).toFixed(4)}</td>
+          <td>${o.status}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="4">لا توجد عروض مسجلة بعد.</td></tr>`;
+
+      const { data: wds } = await sb
+        .from("withdrawals")
+        .select("wallet_address, amount, status")
+        .order("created_at", { ascending: false });
+
+      document.getElementById("withdrawalsBody").innerHTML = (wds || []).map((w) => `
+        <tr>
+          <td>${w.wallet_address}</td>
+          <td>${Number(w.amount).toFixed(4)}</td>
+          <td>${w.status}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="3">لا توجد طلبات سحب بعد.</td></tr>`;
     }
 
-    const makeRefCode = (uid = "") => "REF-" + uid.replace(/-/g, "").slice(-5).toUpperCase();
-
-    function showTab(name, btn) {
-      document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
-      document.getElementById("tab-" + name).classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-    }
-
-    function copyText(id, msgId) {
-      navigator.clipboard?.writeText(document.getElementById(id).value);
-      document.getElementById(msgId).textContent = "تم النسخ";
-    }
-
-    function renderOffers() {
-      const filter = document.getElementById("offerType").value;
-      const list = OFFERS.filter(o => filter === "all" || o.type === filter);
-      document.getElementById("offersList").innerHTML = list.map(o => `
-        <div class="card">
-          <span class="badge">${o.provider}</span>
-          <h4 style="margin:10px 0 4px;">${o.title}</h4>
-          <div class="reward">${o.reward}</div>
-          <button class="primary" onclick="startOffer('${o.id}')">بدء المهمة</button>
-        </div>
-      `).join("");
-    }
-
-    function startOffer(id) {
-      const offer = OFFERS.find(o => o.id === id);
-      if (!offer || !currentUser) return;
-      window.open(`${offer.url}?uid=${encodeURIComponent(currentUser.id)}&offer=${encodeURIComponent(offer.id)}`, "_blank");
-    }
-
-    async function signIn() {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      if (!email || !password) {
-        document.getElementById("authMsg").textContent = "اكتب البريد الإلكتروني وكلمة المرور.";
-        return;
-      }
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      clearMsg();
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      document.getElementById("authMsg").textContent = error ? arErr(error.message) : "تم تسجيل الدخول";
-      if (data?.user) loadApp(data.user);
-    }
+      if (error) return showMsg(translateError(error), true);
+      await loadDashboard(data.user);
+    });
 
-    async function signUp() {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      if (!email || !password) {
-        document.getElementById("authMsg").textContent = "اكتب البريد الإلكتروني وكلمة المرور.";
-        return;
-      }
-      const username = document.getElementById("usernameInput").value.trim() || email.split("@")[0];
-      const refCode = document.getElementById("refCode").value.trim();
-      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username, referred_by: refCode || null } } });
-      document.getElementById("authMsg").textContent = error ? arErr(error.message) : "تم إنشاء الحساب، سجل دخول.";
-      if (data?.session?.user) loadApp(data.session.user);
-    }
+    document.getElementById("signupBtn").addEventListener("click", async () => {
+      clearMsg();
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      const referred_by = document.getElementById("refInput").value.trim();
+      const { error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { referred_by } }
+      });
+      if (error) return showMsg(translateError(error), true);
+      showMsg("تم إنشاء الحساب. تحقق من بريدك الإلكتروني إذا كان التفعيل مفعلاً ثم سجل الدخول.");
+    });
 
-    async function signOut() {
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
       await sb.auth.signOut();
       location.reload();
-    }
+    });
 
-    async function loadApp(user) {
-      currentUser = user;
-      document.getElementById("authBox").classList.add("hidden");
-      document.getElementById("appBox").classList.remove("hidden");
-      renderOffers();
+    document.getElementById("withdrawBtn").addEventListener("click", async () => {
+      clearMsg();
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return showMsg("سجل الدخول أولاً.", true);
 
-      const { data: profile } = await sb.from("profiles").select("*").eq("id", user.id).single();
-      const username = profile?.username || user.user_metadata?.username || user.email.split("@")[0];
-      const refCode = profile?.referral_code || makeRefCode(user.id);
+      const wallet_address = document.getElementById("walletInput").value.trim();
+      const amount = parseFloat(document.getElementById("amountInput").value);
+      if (!wallet_address || !(amount > 0)) return showMsg("أدخل عنوان المحفظة ومبلغاً صحيحاً.", true);
 
-      document.getElementById("topUser").textContent = "@" + username;
-      document.getElementById("topRef").textContent = "دعوة: " + refCode;
-      document.getElementById("refCodeBox").textContent = refCode;
-      document.getElementById("myRefLink").value = `${location.origin}${location.pathname}?ref=${encodeURIComponent(refCode)}`;
+      const { error } = await sb.from("withdrawals").insert({
+        user_id: user.id,
+        wallet_address,
+        method: "USDT TRC20",
+        amount,
+        status: "pending"
+      });
 
-      if (profile) {
-        document.getElementById("balance").textContent = `$${Number(profile.balance || 0).toFixed(2)}`;
-        document.getElementById("refEarned").textContent = `$${Number(profile.referral_earnings || 0).toFixed(2)}`;
-      }
-      const { data: logs } = await sb.from("offer_logs").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
-      document.getElementById("offersCount").textContent = logs?.length || 0;
-      document.getElementById("logsBody").innerHTML = (logs || []).map(r =>
-        `<tr><td>${r.offer_name || "-"}</td><td>${r.provider || "-"}</td><td>$${Number(r.user_payout || 0).toFixed(2)}</td><td>مكتمل</td></tr>`
-      ).join("");
-    }
+      if (error) return showMsg(translateError(error), true);
+      showMsg("تم إرسال طلب السحب بنجاح.");
+      await loadDashboard(user);
+    });
 
-    async function requestWithdraw() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session?.user) {
-        document.getElementById("wdMsg").textContent = "سجل دخول أولاً.";
-        return;
-      }
-      const wallet = document.getElementById("walletAddr").value.trim();
-      const amount = Number(document.getElementById("amount").value);
-      const { error } = await sb.from("withdrawals").insert({ user_id: session.user.id, wallet_address: wallet, amount, status: "pending" });
-      document.getElementById("wdMsg").textContent = error ? arErr(error.message) : "تم إرسال طلب السحب للمراجعة";
-    }
-
-    sb.auth.getSession().then(({ data }) => {
-      if (data?.session?.user) loadApp(data.session.user);
+    sb.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) loadDashboard(session.user);
     });
   </script>
 </body>
