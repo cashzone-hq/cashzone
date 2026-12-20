@@ -38,7 +38,7 @@
     .card {
       width: 100%;
       min-height: 100vh;
-      max-width: 720px;
+      max-width: 780px;
       margin: 0 auto;
       background: var(--card);
       border-left: 1px solid var(--border);
@@ -83,7 +83,7 @@
       padding: 6px 11px;
       text-align: left;
       direction: ltr;
-      max-width: 165px;
+      max-width: 170px;
     }
     .user-badge-id { font-size: 0.8rem; font-weight: 900; color: #5eead4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .user-badge-sub { font-size: 0.68rem; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -115,30 +115,28 @@
     .tab-btn { border: none; background: transparent; color: var(--muted); padding: 11px; border-radius: 10px; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
     .tab-btn.active { background: linear-gradient(135deg, #2dd4bf, #059669); color: #032116; }
 
-    .msg {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 13px;
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-24px);
+      z-index: 80;
+      width: calc(100% - 32px);
+      max-width: 460px;
+      padding: 12px 16px;
+      border-radius: 14px;
       font-size: 0.9rem;
-      font-weight: 700;
-      overflow-wrap: anywhere;
+      font-weight: 800;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
     }
-    .msg.ok { display: flex; background: rgba(20, 184, 166, 0.16); border: 1px solid rgba(45, 212, 191, 0.42); color: #99f6e4; }
-    .msg.err { display: flex; background: rgba(251, 113, 133, 0.16); border: 1px solid rgba(251, 113, 133, 0.42); color: #fecdd3; }
-    .msg-close {
-      border: none;
-      background: transparent;
-      color: inherit;
-      font-weight: 900;
-      font-size: 1rem;
-      cursor: pointer;
-      padding: 0 4px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.ok { background: rgba(16, 185, 129, 0.92); border: 1px solid #a7f3d0; color: #032116; }
+    .toast.err { background: rgba(225, 29, 72, 0.92); border: 1px solid #fecdd3; color: #fff1f2; }
 
     label { display: block; font-size: 0.88rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
     input { width: 100%; padding: 13px 14px; border-radius: 13px; border: 1px solid var(--border); background: var(--field); color: var(--text); font-size: 0.98rem; margin-bottom: 13px; outline: none; }
@@ -156,63 +154,44 @@
     .dashboard.active, .pane.active { display: flex; flex-direction: column; gap: 14px; flex: 1; }
 
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-    .stat-box {
-      background: var(--field);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px 16px;
-      min-height: 110px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
+    .stat-box { background: var(--field); border: 1px solid var(--border); border-radius: 18px; padding: 18px 16px; min-height: 110px; display: flex; flex-direction: column; justify-content: space-between; }
     .stat-label { font-size: 0.88rem; color: var(--muted); font-weight: 700; }
     .stat-val { font-size: 1.65rem; font-weight: 900; color: #2dd4bf; margin-top: 8px; direction: ltr; text-align: right; overflow-wrap: anywhere; }
 
-    .feature-box {
-      background: var(--field);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .feature-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .feature-box { background: var(--field); border: 1px solid var(--border); border-radius: 20px; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .feature-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .feature-title { font-size: 1.02rem; font-weight: 900; display: flex; align-items: center; gap: 9px; }
     .emoji-chip { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; background: rgba(20, 184, 166, 0.16); border: 1px solid rgba(45, 212, 191, 0.34); font-size: 1.08rem; }
 
-    .ref-card {
-      background: rgba(5, 10, 18, 0.58);
-      border: 1px dashed var(--border);
-      border-radius: 15px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .ref-code { font-weight: 800; color: #5eead4; direction: ltr; text-align: left; font-size: 0.92rem; overflow-wrap: anywhere; word-break: break-all; }
+    .ref-card { background: rgba(5, 10, 18, 0.58); border: 1px dashed var(--border); border-radius: 15px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .ref-code { font-weight: 800; color: #5eead4; direction: ltr; text-align: left; font-size: 0.9rem; overflow-wrap: anywhere; line-height: 1.5; }
 
     .btn-copy {
-      width: 100%; padding: 10px 14px; border-radius: 11px;
+      width: 100%; padding: 11px 14px; border-radius: 11px;
       border: 1px solid rgba(45, 212, 191, 0.42);
       background: rgba(20, 184, 166, 0.18); color: #99f6e4;
-      font-weight: 800; font-size: 0.9rem; cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+      font-weight: 800; font-size: 0.92rem; cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
     }
-    .btn-copy.copied { background: #10b981; color: #032116; border-color: #6ee7b7; transform: scale(0.99); }
+    .btn-copy.copied { background: #10b981; color: #032116; border-color: #ecfdf5; transform: scale(0.99); }
 
     .count-pill { font-size: 0.82rem; font-weight: 800; color: #99f6e4; background: rgba(20, 184, 166, 0.16); padding: 3px 10px; border-radius: 999px; }
 
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; }
     th { text-align: right; font-size: 0.82rem; color: var(--muted); padding: 10px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    td { padding: 11px 6px; font-size: 0.88rem; border-bottom: 1px solid rgba(30, 53, 84, 0.55); overflow-wrap: anywhere; }
+    td { padding: 11px 6px; font-size: 0.86rem; border-bottom: 1px solid rgba(30, 53, 84, 0.55); overflow-wrap: anywhere; vertical-align: middle; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
     .badge-ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
     .badge-wait { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
     .badge-err { background: rgba(251, 113, 133, 0.18); color: #fda4af; }
     .empty { text-align: center; color: var(--muted); padding: 20px 8px; font-size: 0.9rem; }
+
+    .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-act { border: none; border-radius: 9px; padding: 6px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .btn-approve { background: #10b981; color: #032116; }
+    .btn-reject { background: rgba(251, 113, 133, 0.2); color: #fecdd3; border: 1px solid rgba(251, 113, 133, 0.45); }
+    .btn-refresh { background: var(--field); color: #99f6e4; border: 1px solid rgba(45, 212, 191, 0.35); border-radius: 10px; padding: 6px 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
 
     .rules-list { list-style: none; display: grid; gap: 11px; }
     .rules-item { background: rgba(5, 10, 18, 0.52); border: 1px solid rgba(30, 53, 84, 0.88); border-radius: 15px; padding: 13px; font-size: 0.92rem; line-height: 1.65; color: #dbeafe; }
@@ -220,6 +199,7 @@
   </style>
 </head>
 <body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
   <aside class="drawer" id="navDrawer" aria-label="قائمة الأقسام">
@@ -232,6 +212,7 @@
     <button class="drawer-item" data-pane="paneOffers" type="button">🎯 المهام</button>
     <button class="drawer-item" data-pane="paneReferral" type="button">🤝 الإحالة والدعوة</button>
     <button class="drawer-item" data-pane="paneRules" type="button">📜 القوانين والشروط</button>
+    <button class="drawer-item" id="adminNavBtn" data-pane="paneAdmin" type="button" style="display:none;">🛡️ مراجعة السحوبات</button>
     <button class="drawer-item drawer-logout" id="logoutBtn" type="button">تسجيل الخروج</button>
   </aside>
 
@@ -269,11 +250,6 @@
           </svg>
         </button>
       </div>
-    </div>
-
-    <div id="msg" class="msg" role="status" aria-live="polite">
-      <span id="msgText"></span>
-      <button class="msg-close" id="msgCloseBtn" type="button" aria-label="إغلاق الإشعار">✕</button>
     </div>
 
     <div id="authArea">
@@ -348,7 +324,7 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>المحفظة</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+              <thead><tr><th>المحفظة</th><th>المبلغ</th><th>الحالة</th><th>ملاحظة</th></tr></thead>
               <tbody id="withdrawalsBody"></tbody>
             </table>
           </div>
@@ -398,8 +374,26 @@
             <li class="rules-item"><b>2. حساب واحد لكل مستخدم:</b> يُمنع إنشاء حسابات متعددة أو استخدام أدوات تلاعب لإتمام المهام.</li>
             <li class="rules-item"><b>3. مراجعة العروض والسحوبات:</b> تُضاف المكافآت بعد تأكيد المزود، وتُراجع طلبات السحب يدوياً قبل التنفيذ.</li>
             <li class="rules-item"><b>4. دقة عنوان المحفظة:</b> تأكد من إدخال عنوان <b>USDT (TRC20)</b> صحيح؛ المنصة غير مسؤولة عن التحويل لعنوان خاطئ.</li>
-            <li class="rules-item"><b>5. الإحالات العادلة:</b> تُحتسب مكافآت الدعوة فقط على الحسابات الحقيقية والنشطة.</li>
+            <li class="rules-item"><b>5. الإحالات العادلة:</b> تُحتسب مكافآت الدعوة تلقائياً بنسبة 10% على المهام المؤكدة للحسابات الحقيقية.</li>
           </ul>
+        </div>
+      </div>
+
+      <div class="pane" id="paneAdmin">
+        <div class="feature-box">
+          <div class="feature-head">
+            <div class="feature-title"><span class="emoji-chip">🛡️</span><span>مراجعة طلبات السحب</span></div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span class="count-pill" id="adminWithdrawalsCount">0</span>
+              <button class="btn-refresh" id="refreshAdminBtn" type="button">تحديث</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>المستخدم</th><th>المحفظة</th><th>المبلغ</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+              <tbody id="adminWithdrawalsBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -414,13 +408,12 @@
     let currentUser = null;
     let currentBalance = 0;
     let isBanned = false;
+    let isAdmin = false;
     let isSignup = false;
-    let msgTimer = null;
+    let toastTimer = null;
     const copyTimers = new WeakMap();
 
-    const msg = document.getElementById("msg");
-    const msgText = document.getElementById("msgText");
-    const msgCloseBtn = document.getElementById("msgCloseBtn");
+    const toast = document.getElementById("toast");
     const modeLogin = document.getElementById("modeLogin");
     const modeSignup = document.getElementById("modeSignup");
     const refWrap = document.getElementById("refWrap");
@@ -436,19 +429,17 @@
     const closeDrawerBtn = document.getElementById("closeDrawerBtn");
     const navDrawer = document.getElementById("navDrawer");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const adminNavBtn = document.getElementById("adminNavBtn");
 
     const urlRef = new URLSearchParams(window.location.search).get("ref");
     if (urlRef) document.getElementById("refCodeInput").value = urlRef.trim();
 
-    function hideMsg() {
-      if (msgTimer) {
-        clearTimeout(msgTimer);
-        msgTimer = null;
-      }
-      msg.className = "msg";
-      msgText.textContent = "";
+    function showToast(text, isErr = false, duration = 2500) {
+      if (toastTimer) clearTimeout(toastTimer);
+      toast.textContent = text;
+      toast.className = "toast " + (isErr ? "err" : "ok") + " show";
+      toastTimer = setTimeout(() => toast.classList.remove("show"), duration);
     }
-    msgCloseBtn.addEventListener("click", hideMsg);
 
     function setDrawer(open) {
       navDrawer.classList.toggle("open", open);
@@ -459,13 +450,14 @@
     drawerBackdrop.addEventListener("click", () => setDrawer(false));
 
     document.querySelectorAll(".drawer-item[data-pane]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
+        if (btn.dataset.pane === "paneAdmin" && !isAdmin) return;
         document.querySelectorAll(".drawer-item[data-pane]").forEach((b) => b.classList.remove("active"));
         document.querySelectorAll(".pane").forEach((p) => p.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(btn.dataset.pane).classList.add("active");
-        hideMsg();
         setDrawer(false);
+        if (btn.dataset.pane === "paneAdmin") await loadAdminWithdrawals();
       });
     });
 
@@ -484,27 +476,19 @@
       modeSignup.classList.toggle("active", signup);
       refWrap.style.display = signup ? "block" : "none";
       submitBtn.textContent = signup ? "إنشاء الحساب" : "دخول";
-      hideMsg();
+      toast.classList.remove("show");
     }
     modeLogin.addEventListener("click", () => setMode(false));
     modeSignup.addEventListener("click", () => setMode(true));
 
     function translateError(err) {
       const m = (err?.message || "").toLowerCase();
+      if (m.includes("غير مصرح")) return "غير مصرح لك بتنفيذ هذا الإجراء.";
       if (m.includes("invalid login")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
       if (m.includes("already registered")) return "هذا البريد الإلكتروني مسجل مسبقاً.";
       if (m.includes("row-level security") || m.includes("policy")) return "الرصيد غير كافٍ أو لا توجد صلاحية لإتمام العملية.";
-      if (m.includes("column")) return "يوجد نقص في أعمدة قاعدة البيانات.";
+      if (err?.message) return err.message;
       return "تعذر إتمام العملية حالياً، حاول مرة أخرى.";
-    }
-
-    function showMsg(text, isErr = false, autoHideMs = 3200) {
-      if (msgTimer) clearTimeout(msgTimer);
-      msgText.textContent = text;
-      msg.className = "msg " + (isErr ? "err" : "ok");
-      if (autoHideMs > 0) {
-        msgTimer = setTimeout(hideMsg, autoHideMs);
-      }
     }
 
     function statusBadge(s) {
@@ -546,10 +530,7 @@
 
     async function writeClipboardSafe(text) {
       if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(text);
-          return true;
-        } catch (_) {}
+        try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
       }
       const ta = document.createElement("textarea");
       ta.value = text;
@@ -568,10 +549,41 @@
       const ok = await writeClipboardSafe(textToCopy);
       if (ok) {
         setCopiedState(btn, "تم النسخ ✓");
-        showMsg(okMsg, false, 2600);
+        showToast(okMsg, false, 2400);
       } else {
-        showMsg("تعذر النسخ تلقائياً، انسخ النص يدوياً.", true, 3500);
+        showToast("تعذر النسخ تلقائياً، انسخ النص يدوياً.", true, 3200);
       }
+    }
+
+    async function loadAdminWithdrawals() {
+      if (!isAdmin) return;
+      const { data, error } = await sb
+        .from("withdrawals")
+        .select("id, user_id, wallet_address, amount, status, review_note, created_at")
+        .order("created_at", { ascending: false });
+
+      if (error) return showToast(translateError(error), true, 4000);
+
+      const list = data || [];
+      document.getElementById("adminWithdrawalsCount").textContent = list.length;
+      document.getElementById("adminWithdrawalsBody").innerHTML = list.length
+        ? list.map((w) => {
+            const isPending = (w.status || "").toLowerCase() === "pending";
+            const actions = isPending
+              ? `<div class="action-group">
+                   <button class="btn-act btn-approve" data-approve="${w.id}" type="button">اعتماد</button>
+                   <button class="btn-act btn-reject" data-reject="${w.id}" type="button">رفض</button>
+                 </div>`
+              : `<span style="color:var(--muted); font-size:0.78rem;">${w.review_note || "تمت المراجعة"}</span>`;
+            return `<tr>
+              <td style="direction:ltr; text-align:right; font-weight:800; color:#5eead4;">${numericIdFromUuid(w.user_id)}</td>
+              <td style="direction:ltr; text-align:right;">${shortWallet(w.wallet_address)}</td>
+              <td style="color:#2dd4bf; font-weight:800; direction:ltr; text-align:right;">${Number(w.amount).toFixed(2)}$</td>
+              <td>${statusBadge(w.status)}</td>
+              <td>${actions}</td>
+            </tr>`;
+          }).join("")
+        : `<tr><td colspan="5" class="empty">لا توجد طلبات سحب للمراجعة.</td></tr>`;
     }
 
     async function loadDashboard(user) {
@@ -587,14 +599,16 @@
 
       const { data: profile, error: pErr } = await sb
         .from("profiles")
-        .select("balance, total_earned, referral_earnings, referral_code, referred_by, is_banned")
+        .select("balance, total_earned, referral_earnings, referral_code, referred_by, is_banned, is_admin")
         .eq("id", user.id)
         .maybeSingle();
 
-      if (pErr) return showMsg(translateError(pErr), true, 4500);
+      if (pErr) return showToast(translateError(pErr), true, 4000);
 
       currentBalance = Number(profile?.balance || 0);
       isBanned = Boolean(profile?.is_banned);
+      isAdmin = Boolean(profile?.is_admin);
+      adminNavBtn.style.display = isAdmin ? "flex" : "none";
 
       const code = profile?.referral_code || "—";
       const inviteLink = code !== "—" ? `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(code)}` : "—";
@@ -608,17 +622,22 @@
 
       const { data: withdrawals, error: wErr } = await sb
         .from("withdrawals")
-        .select("wallet_address, amount, status")
+        .select("wallet_address, amount, status, review_note")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
-      if (wErr) return showMsg(translateError(wErr), true, 4500);
+      if (wErr) return showToast(translateError(wErr), true, 4000);
 
       const wList = withdrawals || [];
       document.getElementById("withdrawalsCount").textContent = wList.length;
       document.getElementById("withdrawalsBody").innerHTML = wList.length
-        ? wList.map((w) => `<tr><td style="direction:ltr; text-align:right;">${shortWallet(w.wallet_address)}</td><td style="color:#2dd4bf; font-weight:800; direction:ltr; text-align:right;">${Number(w.amount).toFixed(2)}$</td><td>${statusBadge(w.status)}</td></tr>`).join("")
-        : `<tr><td colspan="3" class="empty">لا توجد طلبات سحب بعد.</td></tr>`;
+        ? wList.map((w) => `<tr>
+            <td style="direction:ltr; text-align:right;">${shortWallet(w.wallet_address)}</td>
+            <td style="color:#2dd4bf; font-weight:800; direction:ltr; text-align:right;">${Number(w.amount).toFixed(2)}$</td>
+            <td>${statusBadge(w.status)}</td>
+            <td style="color:var(--muted); font-size:0.78rem;">${w.review_note || "—"}</td>
+          </tr>`).join("")
+        : `<tr><td colspan="4" class="empty">لا توجد طلبات سحب بعد.</td></tr>`;
 
       const { data: offers, error: oErr } = await sb
         .from("offer_logs")
@@ -626,33 +645,61 @@
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
-      if (oErr) return showMsg(translateError(oErr), true, 4500);
+      if (oErr) return showToast(translateError(oErr), true, 4000);
 
       const oList = offers || [];
       document.getElementById("offersCount").textContent = oList.length;
       document.getElementById("offersBody").innerHTML = oList.length
         ? oList.map((o) => `<tr><td>${o.offer_name}</td><td>${o.provider}</td><td style="color:#2dd4bf; font-weight:800; direction:ltr; text-align:right;">+${Number(o.user_payout).toFixed(2)}$</td><td>${statusBadge(o.status)}</td></tr>`).join("")
         : `<tr><td colspan="4" class="empty">لا توجد مهام مكتملة بعد.</td></tr>`;
+
+      if (isAdmin) await loadAdminWithdrawals();
     }
+
+    document.getElementById("refreshAdminBtn").addEventListener("click", loadAdminWithdrawals);
+
+    document.getElementById("adminWithdrawalsBody").addEventListener("click", async (e) => {
+      const approveBtn = e.target.closest("[data-approve]");
+      const rejectBtn = e.target.closest("[data-reject]");
+      if (!approveBtn && !rejectBtn) return;
+
+      if (approveBtn) {
+        const id = approveBtn.dataset.approve;
+        const note = prompt("ملاحظة الاعتماد (اختياري):", "تم التحويل عبر USDT TRC20") ?? "";
+        const { error } = await sb.rpc("admin_approve_withdrawal", { p_withdrawal_id: id, p_note: note });
+        if (error) return showToast(translateError(error), true, 4000);
+        showToast("تم اعتماد السحب وخصم الرصيد.", false, 3000);
+        await loadDashboard(currentUser);
+      }
+
+      if (rejectBtn) {
+        const id = rejectBtn.dataset.reject;
+        const note = prompt("سبب الرفض (اختياري):", "مرفوض بعد المراجعة") ?? "";
+        const { error } = await sb.rpc("admin_reject_withdrawal", { p_withdrawal_id: id, p_note: note });
+        if (error) return showToast(translateError(error), true, 4000);
+        showToast("تم رفض طلب السحب.", false, 3000);
+        await loadAdminWithdrawals();
+      }
+    });
 
     document.getElementById("withdrawBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      if (isBanned) return showMsg("هذا الحساب محظور مؤقتاً.", true, 4000);
+      if (isBanned) return showToast("هذا الحساب محظور مؤقتاً.", true, 3500);
 
       const wallet = document.getElementById("walletInput").value.trim();
       const amount = Number(document.getElementById("amountInput").value);
 
-      if (!wallet.startsWith("T") || wallet.length < 25) return showMsg("أدخل عنوان محفظة USDT TRC20 صحيح يبدأ بحرف T.", true, 4000);
-      if (currentBalance < MIN_WITHDRAW) return showMsg("الحد الأدنى للسحب 5.00$ ويجب أن يكون رصيدك 5.00$ على الأقل.", true, 4000);
-      if (!amount || amount < MIN_WITHDRAW) return showMsg("أدخل مبلغ سحب لا يقل عن 5.00$.", true, 4000);
-      if (amount > currentBalance) return showMsg("الرصيد المتاح غير كافٍ لإتمام هذا السحب.", true, 4000);
+      if (!wallet.startsWith("T") || wallet.length < 25) return showToast("أدخل عنوان محفظة USDT TRC20 صحيح يبدأ بحرف T.", true, 3500);
+      if (currentBalance < MIN_WITHDRAW) return showToast("الحد الأدنى للسحب 5.00$ ويجب أن يكون رصيدك 5.00$ على الأقل.", true, 3500);
+      if (!amount || amount < MIN_WITHDRAW) return showToast("أدخل مبلغ سحب لا يقل عن 5.00$.", true, 3500);
+      if (amount > currentBalance) return showToast("الرصيد المتاح غير كافٍ لإتمام هذا السحب.", true, 3500);
 
       const { error } = await sb.from("withdrawals").insert({ user_id: currentUser.id, wallet_address: wallet, method: "USDT TRC20", amount, status: "pending" });
-      if (error) return showMsg(translateError(error), true, 4500);
+      if (error) return showToast(translateError(error), true, 4000);
 
       document.getElementById("walletInput").value = "";
       document.getElementById("amountInput").value = "";
-      showMsg("تم إرسال طلب السحب بنجاح وهو قيد المراجعة.", false, 4000);
+      showToast("تم إرسال طلب السحب بنجاح وهو قيد المراجعة.", false, 3500);
       await loadDashboard(currentUser);
     });
 
@@ -660,17 +707,17 @@
       const email = document.getElementById("email").value.trim();
       const password = passInput.value;
       const referred_by = document.getElementById("refCodeInput").value.trim();
-      if (!email || !password) return showMsg("أدخل البريد الإلكتروني وكلمة المرور.", true, 3500);
+      if (!email || !password) return showToast("أدخل البريد الإلكتروني وكلمة المرور.", true, 3200);
 
       if (isSignup) {
         const { error } = await sb.auth.signUp({ email, password, options: { data: { referred_by } } });
-        if (error) return showMsg(translateError(error), true, 4500);
-        showMsg("تم إنشاء الحساب. يمكنك تسجيل الدخول الآن.", false, 4500);
+        if (error) return showToast(translateError(error), true, 4000);
+        showToast("تم إنشاء الحساب. يمكنك تسجيل الدخول الآن.", false, 3800);
         setMode(false);
       } else {
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return showMsg(translateError(error), true, 4500);
-        showMsg("تم تسجيل الدخول بنجاح.", false, 2600);
+        if (error) return showToast(translateError(error), true, 4000);
+        showToast("تم تسجيل الدخول بنجاح.", false, 2400);
         await loadDashboard(data.user);
       }
     });
@@ -687,12 +734,14 @@
       setDrawer(false);
       await sb.auth.signOut();
       currentUser = null;
+      isAdmin = false;
+      adminNavBtn.style.display = "none";
       headerUserBadge.style.display = "none";
       openDrawerBtn.style.display = "none";
       dashboard.classList.remove("active");
       authArea.style.display = "block";
       pageSub.textContent = "بوابة الحساب الآمنة";
-      showMsg("تم تسجيل الخروج.", false, 2600);
+      showToast("تم تسجيل الخروج.", false, 2400);
     });
 
     sb.auth.getSession().then(({ data: { session } }) => {
