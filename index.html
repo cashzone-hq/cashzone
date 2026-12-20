@@ -153,7 +153,16 @@
     const urlRef = new URLSearchParams(location.search).get("ref");
     if (urlRef) document.getElementById("refCode").value = urlRef;
 
-    const arErr = (msg = "") => msg.includes("already registered") ? "هذا البريد مسجل مسبقاً، اضغط دخول." : msg.includes("Invalid login") ? "البريد أو كلمة المرور غير صحيحة." : msg;
+    function arErr(msg = "") {
+      const m = msg.toLowerCase();
+      if (m.includes("anonymous")) return "يرجى إدخال البريد الإلكتروني وكلمة المرور أولاً.";
+      if (m.includes("already registered")) return "هذا البريد مسجل مسبقاً، اضغط دخول.";
+      if (m.includes("invalid login")) return "البريد أو كلمة المرور غير صحيحة.";
+      if (m.includes("email not confirmed")) return "يرجى تأكيد البريد الإلكتروني من صندوق الوارد أولاً.";
+      if (m.includes("password")) return "كلمة المرور ضعيفة أو غير صحيحة.";
+      return "تعذر إتمام العملية، حاول مرة أخرى.";
+    }
+
     const makeRefCode = (uid = "") => "REF-" + uid.replace(/-/g, "").slice(-5).toUpperCase();
 
     function showTab(name, btn) {
@@ -181,7 +190,7 @@
       `).join("");
     }
 
-    async function startOffer(id) {
+    function startOffer(id) {
       const offer = OFFERS.find(o => o.id === id);
       if (!offer || !currentUser) return;
       window.open(`${offer.url}?uid=${encodeURIComponent(currentUser.id)}&offer=${encodeURIComponent(offer.id)}`, "_blank");
@@ -190,6 +199,10 @@
     async function signIn() {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
+      if (!email || !password) {
+        document.getElementById("authMsg").textContent = "اكتب البريد الإلكتروني وكلمة المرور.";
+        return;
+      }
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       document.getElementById("authMsg").textContent = error ? arErr(error.message) : "تم تسجيل الدخول";
       if (data?.user) loadApp(data.user);
@@ -198,6 +211,10 @@
     async function signUp() {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
+      if (!email || !password) {
+        document.getElementById("authMsg").textContent = "اكتب البريد الإلكتروني وكلمة المرور.";
+        return;
+      }
       const username = document.getElementById("usernameInput").value.trim() || email.split("@")[0];
       const refCode = document.getElementById("refCode").value.trim();
       const { data, error } = await sb.auth.signUp({ email, password, options: { data: { username, referred_by: refCode || null } } });
@@ -237,14 +254,20 @@
     }
 
     async function requestWithdraw() {
-      const { data: { user } } = await sb.auth.getUser();
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session?.user) {
+        document.getElementById("wdMsg").textContent = "سجل دخول أولاً.";
+        return;
+      }
       const wallet = document.getElementById("walletAddr").value.trim();
       const amount = Number(document.getElementById("amount").value);
-      const { error } = await sb.from("withdrawals").insert({ user_id: user.id, wallet_address: wallet, amount, status: "pending" });
+      const { error } = await sb.from("withdrawals").insert({ user_id: session.user.id, wallet_address: wallet, amount, status: "pending" });
       document.getElementById("wdMsg").textContent = error ? arErr(error.message) : "تم إرسال طلب السحب للمراجعة";
     }
 
-    sb.auth.getUser().then(({ data }) => { if (data?.user) loadApp(data.user); });
+    sb.auth.getSession().then(({ data }) => {
+      if (data?.session?.user) loadApp(data.session.user);
+    });
   </script>
 </body>
 </html>
