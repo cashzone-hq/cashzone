@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CashZone — الحساب والسحب</title>
+  <title>CashZone — الحساب والسحب والإحالات</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -27,7 +27,7 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: 20px;
+      padding: 20px 20px 92px;
       color: var(--text);
       background:
         radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), transparent 45%),
@@ -196,7 +196,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .ref-code { font-weight: 800; color: #6ee7b7; direction: ltr; font-size: 0.95rem; }
     .btn-copy {
@@ -208,6 +208,14 @@
       font-weight: 800;
       font-size: 0.82rem;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ref-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .section-card {
@@ -335,7 +343,26 @@
           <div class="stat-label">كود الإحالة الخاص بك</div>
           <div class="ref-code" id="refCodeVal">—</div>
         </div>
-        <button class="btn-copy" id="copyBtn" type="button">نسخ</button>
+        <button class="btn-copy" id="copyBtn" type="button">نسخ الكود</button>
+      </div>
+
+      <div class="ref-card">
+        <div style="min-width:0; flex:1;">
+          <div class="stat-label">رابط الدعوة المباشر</div>
+          <div class="ref-code" id="refLinkVal" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">—</div>
+        </div>
+        <button class="btn-copy" id="copyLinkBtn" type="button">نسخ الرابط</button>
+      </div>
+
+      <div class="ref-meta">
+        <div class="stat-box">
+          <div class="stat-label">أرباح الإحالات</div>
+          <div class="stat-val" id="refEarningsVal">0.0000</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">حالة الإحالة</div>
+          <div class="stat-val" id="referredByVal" style="font-size:0.95rem; direction:ltr; color:#6ee7b7;">بدون مُحيل</div>
+        </div>
       </div>
 
       <div class="section-card">
@@ -414,6 +441,11 @@
     const togglePassBtn = document.getElementById("togglePassBtn");
     const eyeIcon = document.getElementById("eyeIcon");
 
+    const urlRef = new URLSearchParams(window.location.search).get("ref");
+    if (urlRef) {
+      document.getElementById("refCodeInput").value = urlRef.trim();
+    }
+
     togglePassBtn.addEventListener("click", () => {
       const show = passInput.type === "password";
       passInput.type = show ? "text" : "password";
@@ -465,12 +497,12 @@
       currentUser = user;
       authArea.style.display = "none";
       dashboard.classList.add("active");
-      pageSub.textContent = "الحساب، العروض، والسحب";
+      pageSub.textContent = "الحساب، العروض، السحب، والإحالات";
       document.getElementById("userEmail").textContent = user.email;
 
       const { data: profile, error: pErr } = await sb
         .from("profiles")
-        .select("balance, total_earned, referral_code, is_banned")
+        .select("balance, total_earned, referral_earnings, referral_code, referred_by, is_banned")
         .eq("id", user.id)
         .maybeSingle();
 
@@ -479,9 +511,17 @@
       currentBalance = Number(profile?.balance || 0);
       isBanned = Boolean(profile?.is_banned);
 
+      const code = profile?.referral_code || "—";
+      const inviteLink = code !== "—"
+        ? `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(code)}`
+        : "—";
+
       document.getElementById("balanceVal").textContent = currentBalance.toFixed(4);
       document.getElementById("earnedVal").textContent = Number(profile?.total_earned || 0).toFixed(4);
-      document.getElementById("refCodeVal").textContent = profile?.referral_code || "—";
+      document.getElementById("refEarningsVal").textContent = Number(profile?.referral_earnings || 0).toFixed(4);
+      document.getElementById("refCodeVal").textContent = code;
+      document.getElementById("refLinkVal").textContent = inviteLink;
+      document.getElementById("referredByVal").textContent = profile?.referred_by || "بدون مُحيل";
 
       const { data: withdrawals, error: wErr } = await sb
         .from("withdrawals")
@@ -582,6 +622,14 @@
       if (code && code !== "—") {
         navigator.clipboard.writeText(code);
         showMsg("تم نسخ كود الإحالة.");
+      }
+    });
+
+    document.getElementById("copyLinkBtn").addEventListener("click", () => {
+      const link = document.getElementById("refLinkVal").textContent;
+      if (link && link !== "—") {
+        navigator.clipboard.writeText(link);
+        showMsg("تم نسخ رابط الدعوة المباشر.");
       }
     });
 
