@@ -10,84 +10,177 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0f1623;
-      --surface-2: #161f31;
-      --border: #1e2a40;
-      --text: #f1f5f9;
-      --muted: #8b9bb4;
-      --primary: #10b981;
-      --danger: #f43f5e;
+      --bg: #080d16;
+      --card: #101927;
+      --field: #162235;
+      --border: #23344f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-2: #059669;
+      --danger: #fb7185;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Cairo", system-ui, sans-serif; }
+
     body {
-      background: var(--bg);
-      color: var(--text);
       min-height: 100vh;
       display: grid;
       place-items: center;
       padding: 20px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.16), transparent 48%),
+        var(--bg);
     }
+
     .card {
       width: 100%;
-      max-width: 410px;
-      background: var(--surface);
+      max-width: 420px;
+      background: var(--card);
       border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .logo-mark {
+      width: 60px;
+      height: 60px;
       border-radius: 18px;
-      padding: 26px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: 0.5px;
+      color: #042217;
+      background: linear-gradient(135deg, #34d399, #059669);
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.28);
     }
-    .brand { text-align: center; font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; }
-    .brand span { color: var(--primary); }
-    .sub { text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
-    label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    input {
-      width: 100%; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--surface-2);
-      color: var(--text); margin-bottom: 14px; outline: none; font-size: 0.95rem;
+
+    .brand-title { font-size: 1.55rem; font-weight: 800; }
+    .brand-title b { color: #34d399; }
+    .subtitle { font-size: 0.9rem; color: var(--muted); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--field);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 18px;
     }
-    input:focus { border-color: var(--primary); }
-    .btn {
-      width: 100%; padding: 12px; border-radius: 12px; border: none;
-      background: var(--primary); color: #032116; font-weight: 800;
-      font-size: 0.95rem; cursor: pointer; margin-bottom: 10px;
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
     }
-    .btn-ghost {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #042217;
     }
+
     .msg {
-      padding: 12px; border-radius: 12px; margin-bottom: 14px;
-      font-size: 0.88rem; font-weight: 600; display: none;
+      display: none;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 14px;
     }
-    .msg.err { display: block; background: rgba(244,63,94,.14); border: 1px solid rgba(244,63,94,.4); color: #fecdd3; }
-    .msg.ok { display: block; background: rgba(16,185,129,.14); border: 1px solid rgba(16,185,129,.4); color: #a7f3d0; }
+    .msg.ok { display: block; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7; }
+    .msg.err { display: block; background: rgba(251, 113, 133, 0.14); border: 1px solid rgba(251, 113, 133, 0.35); color: #fecdd3; }
+
+    label { display: block; font-size: 0.86rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--field);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: linear-gradient(135deg, #34d399, var(--accent-2)); color: #042217; }
+    .btn-exit { background: var(--field); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.35); margin-top: 10px; }
+
     .session-box { display: none; text-align: center; }
     .session-box.active { display: block; }
+    .user-chip {
+      background: var(--field);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 700;
+      direction: ltr;
+      margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="brand">Cash<span>Zone</span></div>
-    <div class="sub">اختبار الدخول وإنشاء الحساب</div>
+    <div class="logo-wrap">
+      <div class="logo-mark" aria-hidden="true">CZ</div>
+      <div class="brand-title">Cash<b>Zone</b></div>
+      <div class="subtitle">بوابة الحساب الآمنة</div>
+    </div>
 
     <div id="msg" class="msg"></div>
 
-    <div id="authForm">
+    <div id="authArea">
+      <div class="tabs">
+        <button class="tab-btn active" id="modeLogin" type="button">تسجيل الدخول</button>
+        <button class="tab-btn" id="modeSignup" type="button">حساب جديد</button>
+      </div>
+
       <label for="email">البريد الإلكتروني</label>
       <input id="email" type="email" placeholder="name@example.com" />
 
       <label for="password">كلمة المرور</label>
       <input id="password" type="password" placeholder="••••••••" />
 
-      <label for="refCode">كود الإحالة (اختياري)</label>
-      <input id="refCode" type="text" placeholder="مثال: REF-A1B2C" />
+      <div id="refWrap" style="display:none;">
+        <label for="refCode">كود الإحالة (اختياري)</label>
+        <input id="refCode" type="text" placeholder="مثال: REF-A1B2C" />
+      </div>
 
-      <button class="btn" id="loginBtn">تسجيل الدخول</button>
-      <button class="btn btn-ghost" id="signupBtn">حساب جديد</button>
+      <button class="btn btn-primary" id="submitBtn" type="button">دخول</button>
     </div>
 
     <div id="sessionBox" class="session-box">
-      <p id="userEmail" style="margin-bottom:14px; font-weight:700;"></p>
-      <button class="btn btn-ghost" id="logoutBtn">تسجيل الخروج</button>
+      <div class="user-chip" id="userEmail"></div>
+      <button class="btn btn-exit" id="logoutBtn" type="button">تسجيل الخروج</button>
     </div>
   </div>
 
@@ -96,9 +189,26 @@
     const SUPABASE_KEY = "sb_publishable_KIghVEUfMbCAXjY3M090QQ_ipMi2KEt";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    let isSignup = false;
     const msg = document.getElementById("msg");
-    const authForm = document.getElementById("authForm");
+    const modeLogin = document.getElementById("modeLogin");
+    const modeSignup = document.getElementById("modeSignup");
+    const refWrap = document.getElementById("refWrap");
+    const submitBtn = document.getElementById("submitBtn");
+    const authArea = document.getElementById("authArea");
     const sessionBox = document.getElementById("sessionBox");
+
+    function setMode(signup) {
+      isSignup = signup;
+      modeLogin.classList.toggle("active", !signup);
+      modeSignup.classList.toggle("active", signup);
+      refWrap.style.display = signup ? "block" : "none";
+      submitBtn.textContent = signup ? "إنشاء الحساب" : "دخول";
+      msg.className = "msg";
+    }
+
+    modeLogin.addEventListener("click", () => setMode(false));
+    modeSignup.addEventListener("click", () => setMode(true));
 
     function showMsg(text, isErr = false) {
       msg.textContent = text;
@@ -107,39 +217,32 @@
 
     function setSessionUI(user) {
       if (user) {
-        authForm.style.display = "none";
+        authArea.style.display = "none";
         sessionBox.classList.add("active");
-        document.getElementById("userEmail").textContent = "تم الدخول: " + user.email;
+        document.getElementById("userEmail").textContent = user.email;
       } else {
-        authForm.style.display = "block";
+        authArea.style.display = "block";
         sessionBox.classList.remove("active");
       }
     }
 
-    document.getElementById("loginBtn").addEventListener("click", async () => {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      if (!email || !password) return showMsg("أدخل البريد الإلكتروني وكلمة المرور.", true);
-
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return showMsg(error.message, true);
-      showMsg("تم تسجيل الدخول بنجاح.");
-      setSessionUI(data.user);
-    });
-
-    document.getElementById("signupBtn").addEventListener("click", async () => {
+    submitBtn.addEventListener("click", async () => {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
       const referred_by = document.getElementById("refCode").value.trim();
       if (!email || !password) return showMsg("أدخل البريد الإلكتروني وكلمة المرور.", true);
 
-      const { error } = await sb.auth.signUp({
-        email,
-        password,
-        options: { data: { referred_by } }
-      });
-      if (error) return showMsg(error.message, true);
-      showMsg("تم إنشاء الحساب. جرّب تسجيل الدخول الآن.");
+      if (isSignup) {
+        const { error } = await sb.auth.signUp({ email, password, options: { data: { referred_by } } });
+        if (error) return showMsg(error.message, true);
+        showMsg("تم إنشاء الحساب. يمكنك تسجيل الدخول الآن.");
+        setMode(false);
+      } else {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return showMsg(error.message, true);
+        showMsg("تم تسجيل الدخول بنجاح.");
+        setSessionUI(data.user);
+      }
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
@@ -149,7 +252,10 @@
     });
 
     sb.auth.getSession().then(({ data: { session } }) => {
-      setSessionUI(session?.user || null);
+      if (session?.user) {
+        showMsg("تم تسجيل الدخول بنجاح.");
+        setSessionUI(session.user);
+      }
     });
   </script>
 </body>
