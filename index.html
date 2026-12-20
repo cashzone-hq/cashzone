@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CashZone — تسجيل الدخول</title>
+  <title>CashZone — ملخص الحساب</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -17,7 +17,6 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --emerald: #10b981;
-      --cyan: #2dd4bf;
       --danger: #fb7185;
     }
 
@@ -37,11 +36,11 @@
 
     .card {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 24px;
-      padding: 30px 24px;
+      padding: 28px 22px;
       box-shadow: 0 26px 65px rgba(0, 0, 0, 0.55);
     }
 
@@ -49,33 +48,24 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
+      gap: 10px;
+      margin-bottom: 20px;
     }
 
     .logo-svg {
-      width: 78px;
-      height: 78px;
+      width: 72px;
+      height: 72px;
       filter: drop-shadow(0 14px 28px rgba(16, 185, 129, 0.32));
     }
 
-    .brand-title {
-      font-size: 1.7rem;
-      font-weight: 900;
-      letter-spacing: -0.4px;
-      line-height: 1.1;
-    }
+    .brand-title { font-size: 1.6rem; font-weight: 900; line-height: 1.1; }
     .brand-title b {
       background: linear-gradient(135deg, #34d399, #2dd4bf);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .subtitle {
-      font-size: 0.88rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .subtitle { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
 
     .tabs {
       display: grid;
@@ -85,7 +75,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 4px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .tab-btn {
@@ -98,10 +88,7 @@
       font-size: 0.9rem;
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #34d399, #059669);
-      color: #032116;
-    }
+    .tab-btn.active { background: linear-gradient(135deg, #34d399, #059669); color: #032116; }
 
     .msg {
       display: none;
@@ -147,19 +134,60 @@
       background: var(--field);
       color: #fda4af;
       border: 1px solid rgba(251, 113, 133, 0.35);
-      margin-top: 10px;
+      margin-top: 12px;
     }
 
-    .session-box { display: none; text-align: center; }
-    .session-box.active { display: block; }
+    .dashboard { display: none; }
+    .dashboard.active { display: block; }
+
     .user-chip {
       background: var(--field);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 10px 12px;
       font-weight: 700;
+      font-size: 0.88rem;
       direction: ltr;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
       margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--field);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 1.35rem; font-weight: 900; color: #34d399; margin-top: 4px; direction: ltr; text-align: right; }
+
+    .ref-card {
+      background: var(--field);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ref-code { font-weight: 800; color: #6ee7b7; direction: ltr; font-size: 0.95rem; }
+    .btn-copy {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -186,7 +214,7 @@
         <path d="M68 70.2L70.8 73L76.2 67.4" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
       <div class="brand-title">Cash<b>Zone</b></div>
-      <div class="subtitle">بوابة الحساب الآمنة</div>
+      <div class="subtitle" id="pageSub">بوابة الحساب الآمنة</div>
     </div>
 
     <div id="msg" class="msg"></div>
@@ -204,15 +232,35 @@
       <input id="password" type="password" placeholder="••••••••" />
 
       <div id="refWrap" style="display:none;">
-        <label for="refCode">كود الإحالة (اختياري)</label>
-        <input id="refCode" type="text" placeholder="مثال: REF-A1B2C" />
+        <label for="refCodeInput">كود الإحالة (اختياري)</label>
+        <input id="refCodeInput" type="text" placeholder="مثال: REF-A1B2C" />
       </div>
 
       <button class="btn btn-primary" id="submitBtn" type="button">دخول</button>
     </div>
 
-    <div id="sessionBox" class="session-box">
+    <div id="dashboard" class="dashboard">
       <div class="user-chip" id="userEmail"></div>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">الرصيد المتاح</div>
+          <div class="stat-val" id="balanceVal">0.0000</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">إجمالي الأرباح</div>
+          <div class="stat-val" id="earnedVal">0.0000</div>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <div>
+          <div class="stat-label">كود الإحالة الخاص بك</div>
+          <div class="ref-code" id="refCodeVal">—</div>
+        </div>
+        <button class="btn-copy" id="copyBtn" type="button">نسخ</button>
+      </div>
+
       <button class="btn btn-exit" id="logoutBtn" type="button">تسجيل الخروج</button>
     </div>
   </div>
@@ -229,7 +277,8 @@
     const refWrap = document.getElementById("refWrap");
     const submitBtn = document.getElementById("submitBtn");
     const authArea = document.getElementById("authArea");
-    const sessionBox = document.getElementById("sessionBox");
+    const dashboard = document.getElementById("dashboard");
+    const pageSub = document.getElementById("pageSub");
 
     function setMode(signup) {
       isSignup = signup;
@@ -248,21 +297,30 @@
       msg.className = "msg " + (isErr ? "err" : "ok");
     }
 
-    function setSessionUI(user) {
-      if (user) {
-        authArea.style.display = "none";
-        sessionBox.classList.add("active");
-        document.getElementById("userEmail").textContent = user.email;
-      } else {
-        authArea.style.display = "block";
-        sessionBox.classList.remove("active");
-      }
+    async function loadProfile(user) {
+      authArea.style.display = "none";
+      dashboard.classList.add("active");
+      pageSub.textContent = "ملخص الحساب";
+      document.getElementById("userEmail").textContent = user.email;
+
+      const { data, error } = await sb
+        .from("profiles")
+        .select("balance, total_earned, referral_code, is_banned")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (error) return showMsg(error.message, true);
+      if (data?.is_banned) return showMsg("هذا الحساب محظور مؤقتاً.", true);
+
+      document.getElementById("balanceVal").textContent = Number(data?.balance || 0).toFixed(4);
+      document.getElementById("earnedVal").textContent = Number(data?.total_earned || 0).toFixed(4);
+      document.getElementById("refCodeVal").textContent = data?.referral_code || "—";
     }
 
     submitBtn.addEventListener("click", async () => {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
-      const referred_by = document.getElementById("refCode").value.trim();
+      const referred_by = document.getElementById("refCodeInput").value.trim();
       if (!email || !password) return showMsg("أدخل البريد الإلكتروني وكلمة المرور.", true);
 
       if (isSignup) {
@@ -274,21 +332,28 @@
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) return showMsg(error.message, true);
         showMsg("تم تسجيل الدخول بنجاح.");
-        setSessionUI(data.user);
+        await loadProfile(data.user);
+      }
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const code = document.getElementById("refCodeVal").textContent;
+      if (code && code !== "—") {
+        navigator.clipboard.writeText(code);
+        showMsg("تم نسخ كود الإحالة.");
       }
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       await sb.auth.signOut();
-      setSessionUI(null);
+      dashboard.classList.remove("active");
+      authArea.style.display = "block";
+      pageSub.textContent = "بوابة الحساب الآمنة";
       showMsg("تم تسجيل الخروج.");
     });
 
     sb.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        showMsg("تم تسجيل الدخول بنجاح.");
-        setSessionUI(session.user);
-      }
+      if (session?.user) loadProfile(session.user);
     });
   </script>
 </body>
